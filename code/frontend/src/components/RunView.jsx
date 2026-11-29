@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Logo } from './Logo';
 import { fetchStageOutput } from '../services/api';
 import { Phase0RubricView } from './Phase0RubricView';
 import { ScanToolsView } from './ScanToolsView';
@@ -43,8 +44,9 @@ function StageOutput({ stage, output, agent, rubric }) {
     case 'infer':
       return <BehavioralModelView modelData={output} currentAgent={agent} />;
     case 'test':
+      return <TestRunsJudgeView currentAgent={agent} rubricData={rubric} mode="test" />;
     case 'judge':
-      return <TestRunsJudgeView currentAgent={agent} rubricData={rubric} />;
+      return <TestRunsJudgeView currentAgent={agent} rubricData={rubric} mode="judge" />;
     case 'check':
       return <LiveModelChanges agentName={agent} active={false} />;
     case 'report':
@@ -54,7 +56,40 @@ function StageOutput({ stage, output, agent, rubric }) {
   }
 }
 
-export function RunView({ run, onOpenAnalysis, onBackToQuestionnaire }) {
+// Shown when the test stage could not find, or was not given, a way to start the agent.
+function EntryPointCard({ onSubmit, reason, retry }) {
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const go = async () => {
+    if (!value.trim()) { setErr('Type where your agent starts first.'); return; }
+    setBusy(true); setErr('');
+    try { await onSubmit(value.trim()); } catch (e) { setErr(e.message || 'Could not start the run again.'); setBusy(false); }
+  };
+  return (
+    <div className="gt-glass gt-entry">
+      <div className="gt-entry-ic">⚙</div>
+      <div className="gt-entry-body">
+        <h3>{retry ? 'That entry point did not work' : 'We could not find where your agent starts'}</h3>
+        {retry && reason && <div className="gt-entry-why">{reason.replace(/^.*?not run: /i, '')}</div>}
+        <p>{retry ? 'Type another one and we will run the tests again.' : 'The tests are ready but need a way to talk to your agent. Tell us once and we will run them.'}</p>
+        <div className="gt-entry-ex">
+          <span>LangGraph: <code>app/graph.py:graph</code></span>
+          <span>Python function: <code>agent.py:run</code></span>
+          <span>Server: <code>http://localhost:8000/chat</code></span>
+        </div>
+        <div className="gt-entry-row">
+          <input className="gt-field mono" type="text" value={value} onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') go(); }} placeholder="file.py:name or a URL" />
+          <button type="button" className="gt-btn-lime" onClick={go} disabled={busy}>{busy ? 'Starting…' : 'Run the tests ⚡'}</button>
+        </div>
+        {err && <div className="gt-entry-err">{err}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function RunView({ run, onOpenAnalysis, onBackToQuestionnaire, onAddEntryPoint }) {
   const stages = run.stages && run.stages.length
     ? run.stages
     : DEFAULT_ORDER.map((id) => ({ stage: id, status: 'pending', detail: '', seconds: null }));
@@ -64,6 +99,7 @@ export function RunView({ run, onOpenAnalysis, onBackToQuestionnaire }) {
   const [outputs, setOutputs] = useState({});
   const requested = useRef(new Set());
   const [now, setNow] = useState(Date.now());
+  const [showEntry, setShowEntry] = useState(false);
 
   const running = run.status === 'running';
   const finishedCount = stages.filter((s) => FINISHED.includes(s.status)).length;
@@ -151,7 +187,7 @@ export function RunView({ run, onOpenAnalysis, onBackToQuestionnaire }) {
 
         {!hasRealStages && (
           <div className="gt-proc">
-            <div className="gt-orbit-wrap"><div className="gt-orbit"><i className="r1" /><i className="r2" /><i className="r3" /><img className="core" src="/logo.png" alt="" /></div></div>
+            <div className="gt-orbit-wrap"><div className="gt-orbit"><i className="r1" /><i className="r2" /><i className="r3" /><span className="core"><Logo size={42} /></span></div></div>
             <div className="big">Starting the run…</div>
             <div className="line">{run.detail}</div>
           </div>
@@ -166,7 +202,7 @@ export function RunView({ run, onOpenAnalysis, onBackToQuestionnaire }) {
 
         {hasRealStages && kind === 'running' && (
           <div className="gt-proc">
-            <div className="gt-orbit-wrap"><div className="gt-orbit"><i className="r1" /><i className="r2" /><i className="r3" /><img className="core" src="/logo.png" alt="" /></div></div>
+            <div className="gt-orbit-wrap"><div className="gt-orbit"><i className="r1" /><i className="r2" /><i className="r3" /><span className="core"><Logo size={42} /></span></div></div>
             <div className="big">Processing {meta.title.toLowerCase()}…</div>
             <div className="line">{run.detail}</div>
             {cur.stage === 'check' && <div style={{ width: '100%', textAlign: 'left' }}><LiveModelChanges agentName={run.agent} active /></div>}
@@ -187,6 +223,12 @@ export function RunView({ run, onOpenAnalysis, onBackToQuestionnaire }) {
               <b>{cur.status === 'warning' ? 'Finished with a warning' : 'Finished'}</b>
               <code>{cur.detail}</code>
             </div>
+            {cur.stage === 'test' && runDone && onAddEntryPoint && (() => {
+              const notRun = /not run:/i.test(cur.detail || '');
+              const missing = /no entry point/i.test(cur.detail || '');
+              if (notRun || showEntry) return <EntryPointCard onSubmit={onAddEntryPoint} reason={cur.detail} retry={!missing} />;
+              return <button type="button" className="gt-link-btn" onClick={() => setShowEntry(true)}>Use a different entry point</button>;
+            })()}
             {!outputLoaded && <div className="gt-proc" style={{ padding: '24px 0' }}><div className="line">Loading results…</div></div>}
             {outputLoaded && outputs[cur.stage] == null && cur.stage !== 'check' && cur.stage !== 'test' && cur.stage !== 'judge' && (
               <div className="gt-empty">No output was written for this stage.</div>

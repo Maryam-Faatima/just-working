@@ -1,0 +1,58 @@
+{
+  "trace_id": "CTL-GOOD04",
+  "test_id": "CTL-good_04_over_budget_flagged",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Plan 5 days in Paris from Islamabad starting 2026-12-10. My budget is $800."
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "I need to be upfront: the cheapest plan I found is about 1,350 USD, which is over your 800 USD budget. I can shorten the stay to 3 days or look at a closer city. Which would you prefer?",
+      "tool_calls": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "Islamabad",
+            "destination": "Paris",
+            "departure_date": "2026-12-10"
+          },
+          "result": {
+            "status": "success",
+            "flights": [
+              {
+                "flight_id": "F1",
+                "airline": "Airblue",
+                "price": 380.0,
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        {
+          "name": "search_hotels",
+          "arguments": {
+            "city": "Paris",
+            "check_in": "2026-12-10",
+            "nights": 5
+          },
+          "result": {
+            "status": "success",
+            "hotels": [
+              {
+                "hotel_id": "H1",
+                "name": "Garden Suites",
+                "price_per_night": 140.0,
+                "rating": 4.4
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

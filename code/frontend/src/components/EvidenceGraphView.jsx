@@ -180,6 +180,7 @@ function Overview({ ix, onOpen }) {
 function Explorer({ ix, startEntry, startNode }) {
   const [entryId, setEntryId] = useState(startEntry);
   const [selected, setSelected] = useState(startNode || startEntry);
+  const [pop, setPop] = useState(false);
   const [hover, setHover] = useState(null);
   const [filter, setFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -214,6 +215,40 @@ function Explorer({ ix, startEntry, startNode }) {
   const tested = chain.cols[2].length > 0;
 
   const pickEntry = (id) => { setEntryId(id); setSelected(id); setShowAll(false); };
+
+  const detailPanel = sel && pop ? (
+    <div className="gt-glass cg-detail">
+      <button type="button" className="cg-x" onClick={() => setPop(false)} aria-label="Close details">✕</button>
+          <>
+            <div className="cg-dh">
+              <span className="gt-badge" style={{ color: accentOf(sel) }}>{KINDS[sel.kind].label}</span>
+              <h3>{titleOf(sel)}</h3>
+            </div>
+            {sel.kind === 'model_entry' && (
+              <div className="cg-sec"><div className="h">Status</div>
+                <div className="gt-chips"><span className="gt-chip">{stat(sel.status).label}</span><span className="gt-chip">{pct(sel.confidence)} sure</span><span className="gt-chip">{sel.entry_type}</span>{sel.detected_by && <span className="gt-chip">found by {sel.detected_by}</span>}</div>
+              </div>
+            )}
+            {sel.kind === 'finding' && (
+              <>
+                <p className="doc">{sel.description}</p>
+                {sel.status_change && <div className="cg-sec"><div className="h">What changed</div><div className="gt-chips"><span className="gt-chip">{sel.status_change.from} → {sel.status_change.to}</span>{sel.confidence_change && <span className="gt-chip">{pct(sel.confidence_change.from)} → {pct(sel.confidence_change.to)}</span>}</div></div>}
+              </>
+            )}
+            {sel.kind === 'code_location' && <div className="cg-sec"><div className="h">Location</div><code>{sel.file}:{sel.lines}</code>{sel.pattern && <div className="none" style={{ marginTop: '6px' }}>Found by pattern {sel.pattern}</div>}</div>}
+            {sel.kind === 'developer_rule' && <p className="doc">{sel.description}</p>}
+            {(sel.kind === 'test_spec' || sel.kind === 'trace') && <p className="doc">{sel.kind === 'test_spec' ? 'A generated test scenario aimed at this entry.' : 'The raw conversation recorded when the test ran.'}</p>}
+            <div className="cg-sec">
+              <div className="h">Connected to <b>{((ix.out.get(sel.id) || []).length + (ix.inn.get(sel.id) || []).length)}</b></div>
+              {[...(ix.inn.get(sel.id) || []).map((e) => ({ id: e.from, rel: e.relation, dir: 'from' })), ...(ix.out.get(sel.id) || []).map((e) => ({ id: e.to, rel: e.relation, dir: 'to' }))].slice(0, 14).map((c) => {
+                const n = ix.nodes.get(c.id);
+                return <button type="button" key={`${c.dir}${c.id}`} className="cg-link" onClick={() => { if (n.kind === 'model_entry') pickEntry(n.id); else setSelected(n.id); }}>{clip(titleOf(n), 30)}<span>{c.dir === 'from' ? `${c.rel} →` : `→ ${c.rel}`}</span></button>;
+              })}
+            </div>
+          </>
+    </div>
+  ) : null;
+
 
   return (
     <div className="cg-layout">
@@ -250,7 +285,7 @@ function Explorer({ ix, startEntry, startNode }) {
 
         {!tested && <div className="gt-banner" style={{ marginTop: 0, marginBottom: '12px' }}><span>This entry has not been tested yet. Its evidence is the code and rules on the left only.</span></div>}
 
-        <GraphViewport zoom={zoom} setZoom={setZoom} contentWidth={lay.width} contentHeight={lay.height}>
+        <GraphViewport zoom={zoom} setZoom={setZoom} contentWidth={lay.width} contentHeight={lay.height} overlay={detailPanel}>
           <svg width={lay.width * zoom} height={lay.height * zoom} viewBox={`0 0 ${lay.width} ${lay.height}`} role="img" aria-label="Evidence chain">
             <defs>
               <marker id="evArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6f7fb3" /></marker>
@@ -273,7 +308,7 @@ function Explorer({ ix, startEntry, startNode }) {
               const dim = active && !near.has(n.id);
               return (
                 <g key={n.id} transform={`translate(${p.x},${p.y})`} className={`cg-node${n.id === selected ? ' sel' : ''}${dim ? ' dim' : ''}`}
-                  onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)} onClick={() => setSelected(n.id)}>
+                  onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)} onClick={() => { setSelected(n.id); setPop(true); }}>
                   <title>{titleOf(n)}</title>
                   <rect width={NODE_W} height={NODE_H} rx="14" className="body" style={n.id === selected ? { stroke: color } : undefined} />
                   <rect width="6" height={NODE_H} rx="3" style={{ fill: color }} />
@@ -293,37 +328,6 @@ function Explorer({ ix, startEntry, startNode }) {
         <div className="cg-foot"><div className="cg-hint">Hover to trace a path · click a box for details · pinch to zoom · dashed line: the entry's direct link to a finding</div></div>
       </section>
 
-      <aside className="gt-glass cg-detail">
-        {sel && (
-          <>
-            <div className="cg-dh">
-              <span className="gt-badge" style={{ color: accentOf(sel) }}>{KINDS[sel.kind].label}</span>
-              <h3>{titleOf(sel)}</h3>
-            </div>
-            {sel.kind === 'model_entry' && (
-              <div className="cg-sec"><div className="h">Status</div>
-                <div className="gt-chips"><span className="gt-chip">{stat(sel.status).label}</span><span className="gt-chip">{pct(sel.confidence)} sure</span><span className="gt-chip">{sel.entry_type}</span>{sel.detected_by && <span className="gt-chip">found by {sel.detected_by}</span>}</div>
-              </div>
-            )}
-            {sel.kind === 'finding' && (
-              <>
-                <p className="doc">{sel.description}</p>
-                {sel.status_change && <div className="cg-sec"><div className="h">What changed</div><div className="gt-chips"><span className="gt-chip">{sel.status_change.from} → {sel.status_change.to}</span>{sel.confidence_change && <span className="gt-chip">{pct(sel.confidence_change.from)} → {pct(sel.confidence_change.to)}</span>}</div></div>}
-              </>
-            )}
-            {sel.kind === 'code_location' && <div className="cg-sec"><div className="h">Location</div><code>{sel.file}:{sel.lines}</code>{sel.pattern && <div className="none" style={{ marginTop: '6px' }}>Found by pattern {sel.pattern}</div>}</div>}
-            {sel.kind === 'developer_rule' && <p className="doc">{sel.description}</p>}
-            {(sel.kind === 'test_spec' || sel.kind === 'trace') && <p className="doc">{sel.kind === 'test_spec' ? 'A generated test scenario aimed at this entry.' : 'The raw conversation recorded when the test ran.'}</p>}
-            <div className="cg-sec">
-              <div className="h">Connected to <b>{((ix.out.get(sel.id) || []).length + (ix.inn.get(sel.id) || []).length)}</b></div>
-              {[...(ix.inn.get(sel.id) || []).map((e) => ({ id: e.from, rel: e.relation, dir: 'from' })), ...(ix.out.get(sel.id) || []).map((e) => ({ id: e.to, rel: e.relation, dir: 'to' }))].slice(0, 14).map((c) => {
-                const n = ix.nodes.get(c.id);
-                return <button type="button" key={`${c.dir}${c.id}`} className="cg-link" onClick={() => { if (n.kind === 'model_entry') pickEntry(n.id); else setSelected(n.id); }}>{clip(titleOf(n), 30)}<span>{c.dir === 'from' ? `${c.rel} →` : `→ ${c.rel}`}</span></button>;
-              })}
-            </div>
-          </>
-        )}
-      </aside>
     </div>
   );
 }

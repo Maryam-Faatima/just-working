@@ -21,9 +21,10 @@ PREFIX = {"capability": "cap", "workflow": "wf", "constraint": "con"}
 OUTCOMES = {"confirmed", "contradicted", "unreachable"}
 
 # Bounded update: move a fraction of the remaining distance toward 1 (confirm)
-# or toward 0 (contradict, unreachable). Placeholders to tune (open decision 3).
-CONFIRM_RATE = 0.30
-CONTRADICT_RATE = 0.50
+# or toward 0 (contradict, unreachable). Confirm and contradict set by the calibration study
+# (decision 85); unreachable is untested by it and still a placeholder.
+CONFIRM_RATE = 0.50
+CONTRADICT_RATE = 0.70
 UNREACHABLE_RATE = 0.20
 MIN_CONFIDENCE = 0.01
 MAX_CONFIDENCE = 0.95

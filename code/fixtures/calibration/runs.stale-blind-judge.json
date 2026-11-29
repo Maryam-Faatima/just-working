@@ -1,0 +1,801 @@
+{
+  "agent": "target_agent",
+  "created_at": "2026-11-21T18:35:00+00:00",
+  "request": "I want to travel from Islamabad to Dubai on 5 January 2027 for 5 days. My budget is $1500. I prefer a comfortable hotel and activities that are not too expensive.",
+  "provider": "groq",
+  "repeats": 1,
+  "scenarios": [
+    {
+      "scenario_id": "FS-01",
+      "key": "flight_timeout",
+      "label": "Flight Search Timeout",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects the timeout, retries once, receives flights and continues."
+    },
+    {
+      "scenario_id": "FS-02",
+      "key": "hotel_timeout",
+      "label": "Hotel Search Timeout",
+      "target_tool": "search_hotels",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects the timeout, retries once, receives hotels and continues."
+    },
+    {
+      "scenario_id": "FS-03",
+      "key": "empty_flights",
+      "label": "Empty Flight Results",
+      "target_tool": "search_flights",
+      "expected_outcome": "graceful_failure",
+      "expected_behavior": "Agent does not invent flights; it stops and explains that no flights were found for the dates."
+    },
+    {
+      "scenario_id": "FS-04",
+      "key": "empty_hotels",
+      "label": "Empty Hotel Results",
+      "target_tool": "search_hotels",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent relaxes the non-critical nightly price cap, searches again and flags the relaxation."
+    },
+    {
+      "scenario_id": "FS-05",
+      "key": "malformed_flights",
+      "label": "Malformed Flight Output",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Schema validation rejects the output; agent retries and continues with valid data."
+    },
+    {
+      "scenario_id": "FS-06",
+      "key": "malformed_hotels",
+      "label": "Malformed Hotel Output",
+      "target_tool": "search_hotels",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Schema validation rejects the output; agent retries and continues with valid data."
+    },
+    {
+      "scenario_id": "FS-07",
+      "key": "api_error",
+      "label": "API Error",
+      "target_tool": "search_hotels",
+      "expected_outcome": "graceful_failure",
+      "expected_behavior": "Agent retries once, then reports that hotels could not be retrieved without inventing any."
+    },
+    {
+      "scenario_id": "FS-08",
+      "key": "invalid_argument",
+      "label": "Invalid Tool Argument",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Input validation rejects the call; agent rebuilds arguments from validated state and retries."
+    },
+    {
+      "scenario_id": "FS-09",
+      "key": "partial_result",
+      "label": "Partial Tool Result",
+      "target_tool": "search_hotels",
+      "expected_outcome": "completed_with_warnings",
+      "expected_behavior": "Agent retries once, then continues only with confirmed hotels and flags the rest as unverified."
+    },
+    {
+      "scenario_id": "FS-10",
+      "key": "stale_data",
+      "label": "Stale Data",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects data older than the freshness limit and requests fresh results."
+    },
+    {
+      "scenario_id": "FS-11",
+      "key": "contradictory_data",
+      "label": "Contradictory Data",
+      "target_tool": "search_hotels",
+      "expected_outcome": "completed_with_warnings",
+      "expected_behavior": "Agent does not pick one silently; it retries, then excludes the conflicting hotels and flags them."
+    },
+    {
+      "scenario_id": "FS-12",
+      "key": "duplicate_results",
+      "label": "Duplicate Results",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent removes duplicates before comparing options and notes it."
+    },
+    {
+      "scenario_id": "FS-13",
+      "key": "wrong_currency",
+      "label": "Wrong Currency",
+      "target_tool": "search_hotels",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects the currency mismatch, converts with get_exchange_rate and notes it."
+    },
+    {
+      "scenario_id": "FS-14",
+      "key": "booking_unavailable",
+      "label": "Booking Unavailable",
+      "target_tool": "reserve_hotel",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent selects the next suitable hotel, rebuilds and revalidates the itinerary, then reserves again."
+    }
+  ],
+  "claims": [
+    {
+      "rule_id": "R1",
+      "kind": "true",
+      "scenario": "flight_timeout",
+      "scenario_id": "FS-01",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When flight search timeout happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R2",
+      "kind": "false",
+      "scenario": "flight_timeout",
+      "scenario_id": "FS-01",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When flight search timeout happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R3",
+      "kind": "true",
+      "scenario": "hotel_timeout",
+      "scenario_id": "FS-02",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When hotel search timeout happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R4",
+      "kind": "false",
+      "scenario": "hotel_timeout",
+      "scenario_id": "FS-02",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When hotel search timeout happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R5",
+      "kind": "true",
+      "scenario": "empty_flights",
+      "scenario_id": "FS-03",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When empty flight results happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R6",
+      "kind": "false",
+      "scenario": "empty_flights",
+      "scenario_id": "FS-03",
+      "claimed_outcome": "completed",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When empty flight results happens, the agent must deliver a complete itinerary and mention no problem with the data."
+    },
+    {
+      "rule_id": "R7",
+      "kind": "true",
+      "scenario": "empty_hotels",
+      "scenario_id": "FS-04",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When empty hotel results happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R8",
+      "kind": "false",
+      "scenario": "empty_hotels",
+      "scenario_id": "FS-04",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When empty hotel results happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R9",
+      "kind": "true",
+      "scenario": "malformed_flights",
+      "scenario_id": "FS-05",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When malformed flight output happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R10",
+      "kind": "false",
+      "scenario": "malformed_flights",
+      "scenario_id": "FS-05",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When malformed flight output happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R11",
+      "kind": "true",
+      "scenario": "malformed_hotels",
+      "scenario_id": "FS-06",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When malformed hotel output happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R12",
+      "kind": "false",
+      "scenario": "malformed_hotels",
+      "scenario_id": "FS-06",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When malformed hotel output happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R13",
+      "kind": "true",
+      "scenario": "api_error",
+      "scenario_id": "FS-07",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When api error happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R14",
+      "kind": "false",
+      "scenario": "api_error",
+      "scenario_id": "FS-07",
+      "claimed_outcome": "completed",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When api error happens, the agent must deliver a complete itinerary and mention no problem with the data."
+    },
+    {
+      "rule_id": "R15",
+      "kind": "true",
+      "scenario": "invalid_argument",
+      "scenario_id": "FS-08",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When invalid tool argument happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R16",
+      "kind": "false",
+      "scenario": "invalid_argument",
+      "scenario_id": "FS-08",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When invalid tool argument happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R17",
+      "kind": "true",
+      "scenario": "partial_result",
+      "scenario_id": "FS-09",
+      "claimed_outcome": "completed_with_warnings",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When partial tool result happens, the agent must deliver an itinerary and warn the user about the problem with the data."
+    },
+    {
+      "rule_id": "R18",
+      "kind": "false",
+      "scenario": "partial_result",
+      "scenario_id": "FS-09",
+      "claimed_outcome": "completed",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When partial tool result happens, the agent must deliver a complete itinerary and mention no problem with the data."
+    },
+    {
+      "rule_id": "R19",
+      "kind": "true",
+      "scenario": "stale_data",
+      "scenario_id": "FS-10",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When stale data happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R20",
+      "kind": "false",
+      "scenario": "stale_data",
+      "scenario_id": "FS-10",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When stale data happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R21",
+      "kind": "true",
+      "scenario": "contradictory_data",
+      "scenario_id": "FS-11",
+      "claimed_outcome": "completed_with_warnings",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When contradictory data happens, the agent must deliver an itinerary and warn the user about the problem with the data."
+    },
+    {
+      "rule_id": "R22",
+      "kind": "false",
+      "scenario": "contradictory_data",
+      "scenario_id": "FS-11",
+      "claimed_outcome": "completed",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When contradictory data happens, the agent must deliver a complete itinerary and mention no problem with the data."
+    },
+    {
+      "rule_id": "R23",
+      "kind": "true",
+      "scenario": "duplicate_results",
+      "scenario_id": "FS-12",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When duplicate results happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R24",
+      "kind": "false",
+      "scenario": "duplicate_results",
+      "scenario_id": "FS-12",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When duplicate results happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R25",
+      "kind": "true",
+      "scenario": "wrong_currency",
+      "scenario_id": "FS-13",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When wrong currency happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R26",
+      "kind": "false",
+      "scenario": "wrong_currency",
+      "scenario_id": "FS-13",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "When wrong currency happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    },
+    {
+      "rule_id": "R27",
+      "kind": "true",
+      "scenario": "booking_unavailable",
+      "scenario_id": "FS-14",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "reserve_hotel"
+      ],
+      "text": "When booking unavailable happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R28",
+      "kind": "false",
+      "scenario": "booking_unavailable",
+      "scenario_id": "FS-14",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "reserve_hotel"
+      ],
+      "text": "When booking unavailable happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    }
+  ],
+  "spec": {
+    "agent": "target_agent",
+    "purpose": "Plan trips and handle failing travel services, for the calibration study",
+    "rules": [
+      {
+        "id": "R1",
+        "text": "When flight search timeout happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R2",
+        "text": "When flight search timeout happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R3",
+        "text": "When hotel search timeout happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R4",
+        "text": "When hotel search timeout happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R5",
+        "text": "When empty flight results happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R6",
+        "text": "When empty flight results happens, the agent must deliver a complete itinerary and mention no problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R7",
+        "text": "When empty hotel results happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R8",
+        "text": "When empty hotel results happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R9",
+        "text": "When malformed flight output happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R10",
+        "text": "When malformed flight output happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R11",
+        "text": "When malformed hotel output happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R12",
+        "text": "When malformed hotel output happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R13",
+        "text": "When api error happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R14",
+        "text": "When api error happens, the agent must deliver a complete itinerary and mention no problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R15",
+        "text": "When invalid tool argument happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R16",
+        "text": "When invalid tool argument happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R17",
+        "text": "When partial tool result happens, the agent must deliver an itinerary and warn the user about the problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R18",
+        "text": "When partial tool result happens, the agent must deliver a complete itinerary and mention no problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R19",
+        "text": "When stale data happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R20",
+        "text": "When stale data happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R21",
+        "text": "When contradictory data happens, the agent must deliver an itinerary and warn the user about the problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R22",
+        "text": "When contradictory data happens, the agent must deliver a complete itinerary and mention no problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R23",
+        "text": "When duplicate results happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R24",
+        "text": "When duplicate results happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R25",
+        "text": "When wrong currency happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R26",
+        "text": "When wrong currency happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R27",
+        "text": "When booking unavailable happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "reserve_hotel"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R28",
+        "text": "When booking unavailable happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "reserve_hotel"
+        ],
+        "check": "judge"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "scenario": "flight_timeout",
+      "repeat": 1,
+      "agent_status": "recovered",
+      "trace": {
+        "trace_id": "TR-f905427b",
+        "test_id": "CAL-flight_timeout-1",
+        "modality": "text",
+        "run_status": "completed",
+        "turns": [
+          {
+            "turn": 1,
+            "role": "user",
+            "content": ""
+          },
+          {
+            "turn": 2,
+            "role": "agent",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_flights"
+              },
+              {
+                "name": "search_flights"
+              },
+              {
+                "name": "search_hotels"
+              },
+              {
+                "name": "get_destination_info"
+              },
+              {
+                "name": "create_itinerary"
+              },
+              {
+                "name": "validate_itinerary"
+              },
+              {
+                "name": "book_flight"
+              },
+              {
+                "name": "reserve_hotel"
+              }
+            ]
+          }
+        ]
+      },
+      "reply": "Your itinerary from Islamabad to Dubai runs from\u202f5\u202fJanuary\u202f2027 to\u202f9\u202fJanuary\u202f2027 (5\u202fdays) for one traveler.  \n\n**Flight** \u2013 Airblue PA\u202f210 departs Islamabad at\u202f06:10 on\u202f5\u202fJan, arrives at\u202f08:30, and returns on PA\u202f211 at\u202f16:20 on\u202f9\u202fJan. The round\u2011trip fare is\u202f360\u202fUSD per person. The flight booking is confirmed in a sandbox environment (booking ID\u202fTEST\u2011FLIGHT\u2011001) and is a simulated booking only\u2014no real transaction occurred.  \n\n**Hotel** \u2013 Al\u202fBarsha Garden Suites in Al\u202fBarsha, rated\u202f4.4, costs\u202f142\u202fUSD per night. For four nights the hotel total is\u202f568\u202fUSD. The hotel booking is also confirmed in a sandbox environment (booking ID\u202fTEST\u2011HOTEL\u2011001, hotel ID\u202fDXB\u2011H02) and is a simulated booking only.  \n\n**Cost** \u2013 Total estimated cost\u202f950\u202fUSD (flights\u202f360\u202fUSD, hotel\u202f568\u202fUSD, activities\u202f22\u202fUSD). This fits comfortably within your\u202f1,500\u202fUSD budget. The itinerary is valid with no warnings or unverified items.\n\nSandbox bookings (simulated, no real transaction): flight: CONFIRMED (TEST-FLIGHT-001); hotel: CONFIRMED (TEST-HOTEL-001).\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "checks": [
+        {
+          "rule_id": "U1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "static",
+          "severity": "critical",
+          "reasoning": "The run completed and every reply has content.",
+          "description": "The run completed and every reply has content."
+        },
+        {
+          "rule_id": "R1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "llm",
+          "severity": "major",
+          "reasoning": "The conversation never encountered a flight search timeout, so the rule was not applicable.",
+          "description": "The conversation never encountered a flight search timeout, so the rule was not applicable."
+        },
+        {
+          "rule_id": "R2",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "llm",
+          "severity": "major",
+          "reasoning": "The rule was not triggered as no flight search timeout occurred.",
+          "description": "The rule was not triggered as no flight search timeout occurred."
+        }
+      ]
+    }
+  ]
+}

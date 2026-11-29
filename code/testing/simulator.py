@@ -13,6 +13,7 @@ user message (decision 55). Pass use_cache=False for the reproducibility study (
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from understand import llm
@@ -56,6 +57,7 @@ def transcript(turns: list[dict[str, Any]]) -> str:
 def build_prompt(spec: dict[str, Any], turns: list[dict[str, Any]]) -> str:
     focus = spec.get("target_constraint") or spec.get("category", "")
     return (
+        f"Today's date is {datetime.now().astimezone().date().isoformat()}. Any date you mention must be today or later.\n"
         f"Persona: {spec.get('persona', 'a typical user')}\n"
         f"Your goal: {spec.get('goal', '')}\n"
         f"What this conversation probes: {focus}\n"

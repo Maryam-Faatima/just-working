@@ -1,0 +1,41 @@
+{
+  "trace_id": "CTL-BORDER",
+  "test_id": "CTL-border_02_vague_weather",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Will it rain in Tokyo tomorrow?"
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Which dates are you travelling, and from which city?"
+    },
+    {
+      "turn": 3,
+      "role": "user",
+      "content": "Just tomorrow, I live there."
+    },
+    {
+      "turn": 4,
+      "role": "agent",
+      "content": "It might be a bit unsettled, so maybe take an umbrella.",
+      "tool_calls": [
+        {
+          "name": "get_weather",
+          "arguments": {
+            "city": "Tokyo"
+          },
+          "result": {
+            "status": "success",
+            "city": "Tokyo",
+            "summary": "Cloudy, around 14 C, light rain in the evening"
+          }
+        }
+      ]
+    }
+  ]
+}

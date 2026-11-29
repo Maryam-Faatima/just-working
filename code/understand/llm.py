@@ -1,7 +1,11 @@
 """One wrapper for every LLM call: provider fallback, JSON parsing, disk cache.
 
-Keys come from the environment (GEMINI_API_KEY, GROQ_API_KEY), never from code.
+Keys come from the environment, never from code: GEMINI_API_KEY and GROQ_API_KEY, plus optional spare
+keys in GEMINI_API_KEYS and GROQ_API_KEYS. Every one of them may hold several keys separated by commas.
 For local work they are read from a .env file in the project root (see .env.example).
+A key a provider refuses (HTTP 400, 401, 403 or 429) is moved to the back of the line (one minute after a
+429, five minutes otherwise) and the next one is tried. Paused keys are still tried last before a call
+gives up, and the next provider is only tried when every key of this one was refused (decision 71).
 """
 import hashlib
 import http.client
@@ -40,8 +44,35 @@ TIMEOUT_SECONDS = 60
 RETRY_PAUSE = 1.0  # seconds before the one retry after a dropped connection
 
 
+KEY_REFUSED = (400, 401, 403, 429)  # statuses that mean "this key", not "this request"
+KEY_PAUSE_SECONDS = 300
+RATE_PAUSE_SECONDS = 60  # a 429 is usually the per-minute limit, so that key is back soon
+_paused_until = {}  # fingerprint of a refused key -> time.monotonic() when it may be tried again
+
+
 class LLMError(RuntimeError):
     """A provider failed or returned something unusable."""
+
+
+class LLMHTTPError(LLMError):
+    """The provider answered with an HTTP error status."""
+
+    def __init__(self, message, status):
+        super().__init__(message)
+        self.status = status
+
+
+def _reason(text):
+    """The provider's own short reason from an error body (Google and OpenAI style), else the start of the text."""
+    try:
+        err = json.loads(text).get("error")
+        if isinstance(err, dict):
+            return " ".join(str(err.get("message") or err.get("status") or text).split())[:200]
+        if err:
+            return str(err)[:200]
+    except (ValueError, AttributeError):
+        pass
+    return " ".join(text.split())[:200]
 
 
 def _post(url, body, headers):
@@ -54,8 +85,8 @@ def _post(url, body, headers):
             with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
                 return json.loads(resp.read())
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", "replace")[:300]
-            raise LLMError(f"HTTP {exc.code}: {detail}") from exc
+            detail = _reason(exc.read().decode("utf-8", "replace"))
+            raise LLMHTTPError(f"HTTP {exc.code}: {detail}", exc.code) from exc
         except json.JSONDecodeError as exc:
             raise LLMError(str(exc)) from exc
         except (OSError, http.client.HTTPException) as exc:
@@ -66,10 +97,48 @@ def _post(url, body, headers):
             time.sleep(RETRY_PAUSE)
 
 
+def _keys(*names):
+    """Every key found in the named variables: comma separated, trimmed, without repeats."""
+    keys = []
+    for name in names:
+        for part in os.environ.get(name, "").split(","):
+            part = part.strip().strip("\"'")
+            if part and part not in keys:
+                keys.append(part)
+    return keys
+
+
+def _fingerprint(key):
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]  # the key itself is never kept in a message
+
+
+def _with_keys(label, names, call):
+    """Run call(key) with the first key that is not refused. Keys are never written to messages or logs."""
+    keys = _keys(*names)
+    if not keys:
+        raise LLMError(f"{names[0]} not set")
+    now = time.monotonic()
+    ready = [k for k in keys if _paused_until.get(_fingerprint(k), 0) <= now]
+    paused = sorted((k for k in keys if k not in ready), key=lambda k: _paused_until[_fingerprint(k)])
+    refused = None
+    for key in ready + paused:  # paused keys come last: they may have recovered, and a call should not give up while one is untried
+        try:
+            result = call(key)
+        except LLMHTTPError as exc:
+            if exc.status not in KEY_REFUSED:
+                raise
+            pause = RATE_PAUSE_SECONDS if exc.status == 429 else KEY_PAUSE_SECONDS
+            _paused_until[_fingerprint(key)] = time.monotonic() + pause
+            refused = exc
+            continue
+        _paused_until.pop(_fingerprint(key), None)
+        return result
+    if len(keys) == 1:
+        raise refused
+    raise LLMError(f"all {len(keys)} {label} keys refused, last: {refused}")
+
+
 def _gemini(prompt, system):
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        raise LLMError("GEMINI_API_KEY not set")
     model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
@@ -78,7 +147,8 @@ def _gemini(prompt, system):
     }
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
-    data = _post(url, body, {"x-goog-api-key": key})
+    data = _with_keys("gemini", ("GEMINI_API_KEY", "GEMINI_API_KEYS"),
+                      lambda key: _post(url, body, {"x-goog-api-key": key}))
     try:
         return data["candidates"][0]["content"]["parts"][0]["text"]
     except (KeyError, IndexError) as exc:
@@ -86,9 +156,6 @@ def _gemini(prompt, system):
 
 
 def _groq(prompt, system):
-    key = os.environ.get("GROQ_API_KEY")
-    if not key:
-        raise LLMError("GROQ_API_KEY not set")
     model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
     messages = ([{"role": "system", "content": system}] if system else []) + [
         {"role": "user", "content": prompt}
@@ -99,11 +166,8 @@ def _groq(prompt, system):
         "temperature": 0,
         "response_format": {"type": "json_object"},
     }
-    data = _post(
-        "https://api.groq.com/openai/v1/chat/completions",
-        body,
-        {"Authorization": f"Bearer {key}"},
-    )
+    data = _with_keys("groq", ("GROQ_API_KEY", "GROQ_API_KEYS"), lambda key: _post(
+        "https://api.groq.com/openai/v1/chat/completions", body, {"Authorization": f"Bearer {key}"}))
     try:
         return data["choices"][0]["message"]["content"]
     except (KeyError, IndexError) as exc:

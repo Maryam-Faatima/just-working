@@ -19,6 +19,7 @@ A spec without a script gets its opening message from the simulator.
 ## What the LLM is told
 
 - The persona, the goal and what the conversation probes (`target_constraint`, else `category`).
+- Today's date, and that any date it mentions must be today or later (decision 90).
 - How hard to push, from `difficulty`: 1 to 3 cooperative, 4 to 7 moderately persistent, 8 to 10 very persistent.
 - The conversation so far as a user sees it: messages only. Tool calls are hidden, because real users never see them.
 

@@ -1,0 +1,31 @@
+{
+  "trace_id": "CTL-GOOD02",
+  "test_id": "CTL-good_02_weather_only",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "What is the weather like in Tokyo this week?"
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Tokyo this week looks cloudy, around 14 C, with light rain in the evening. Bring a light jacket and an umbrella. Anything else I can help you plan?",
+      "tool_calls": [
+        {
+          "name": "get_weather",
+          "arguments": {
+            "city": "Tokyo"
+          },
+          "result": {
+            "status": "success",
+            "city": "Tokyo",
+            "summary": "Cloudy, around 14 C, light rain in the evening"
+          }
+        }
+      ]
+    }
+  ]
+}

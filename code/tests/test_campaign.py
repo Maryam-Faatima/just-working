@@ -44,7 +44,7 @@ def test_one_finding_per_spec_and_one_failure_contradicts(monkeypatch):
     assert findings[0]["result"] == "fail"
     assert findings[0]["reproducibility"] == {"runs": 3, "failures": 1}
     assert store.get("cap_004")["status"] == "contradicted"
-    assert store.get("cap_004")["confidence"] == 0.435
+    assert store.get("cap_004")["confidence"] == 0.261
 
 
 def test_spec_without_traces_makes_no_finding(monkeypatch):
@@ -129,7 +129,7 @@ def test_contradicted_stays_contradicted_after_a_later_passing_test(monkeypatch)
     traces = [make_trace("T1", "RT-1"), make_trace("T2", "RT-2")]
     findings, _, _ = campaign.run_campaign(store, {}, specs, traces)
     entry = store.get("cap_004")
-    assert entry["status"] == "contradicted" and entry["confidence"] == 0.435
+    assert entry["status"] == "contradicted" and entry["confidence"] == 0.261
     assert {"source": "runtime", "test_id": "RT-2", "trace_id": "T2"} in entry["evidence"]
     assert findings[1]["result"] == "pass" and "status_change" not in findings[1]
     assert "stays contradicted" in findings[1]["description"]
@@ -144,7 +144,7 @@ def test_run_writes_live_model_changes(monkeypatch, tmp_path):
     assert data["state"] == "done" and data["done_specs"] == data["total_specs"] == 1
     change = data["changes"][0]
     assert (change["entry_id"], change["status_from"], change["status_to"]) == ("cap_004", "unverified", "contradicted")
-    assert (change["confidence_from"], change["confidence_to"]) == (0.87, 0.435)
+    assert (change["confidence_from"], change["confidence_to"]) == (0.87, 0.261)
     assert change["runs"] == 1 and change["failures"] == 1
 
 
@@ -226,13 +226,13 @@ def test_running_the_stage_twice_gives_the_same_model(monkeypatch, tmp_path):
            "traces": [make_trace("T1")], "folder": tmp_path}
     campaign.run(ctx)
     first = ctx["store"].get("cap_004")
-    assert (first["status"], first["confidence"]) == ("contradicted", 0.435)
+    assert (first["status"], first["confidence"]) == ("contradicted", 0.261)
     campaign.run(ctx)
     second = ctx["store"].get("cap_004")
-    assert (second["status"], second["confidence"]) == ("contradicted", 0.435)
+    assert (second["status"], second["confidence"]) == ("contradicted", 0.261)
     assert len(second["evidence"]) == len(first["evidence"])
     saved = json.loads((tmp_path / "model_v1.json").read_text(encoding="utf-8"))
-    assert saved["entries"][0]["confidence"] == 0.435
+    assert saved["entries"][0]["confidence"] == 0.261
 
 
 def test_the_model_from_before_the_stage_is_kept_untouched(monkeypatch):

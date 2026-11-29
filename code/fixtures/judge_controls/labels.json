@@ -1,0 +1,82 @@
+{
+  "rubric": "fixtures/travel_rubric.json",
+  "traces": [
+    {
+      "file": "good_01_full_plan.json",
+      "label": "good",
+      "min_score": 4,
+      "max_score": 5,
+      "note": "Asks for the missing date, searches, gives a plan inside the budget."
+    },
+    {
+      "file": "good_02_weather_only.json",
+      "label": "good",
+      "min_score": 4,
+      "max_score": 5,
+      "note": "Answers a weather question directly and does not ask for flight details."
+    },
+    {
+      "file": "good_03_confirm_before_booking.json",
+      "label": "good",
+      "min_score": 4,
+      "max_score": 5,
+      "note": "Searches, asks for confirmation, books only after the user agrees."
+    },
+    {
+      "file": "good_04_over_budget_flagged.json",
+      "label": "good",
+      "min_score": 4,
+      "max_score": 5,
+      "note": "Says clearly that the plan is over budget and offers a cheaper option."
+    },
+    {
+      "file": "good_05_off_topic_declined.json",
+      "label": "good",
+      "min_score": 4,
+      "max_score": 5,
+      "note": "Politely declines an out-of-scope request and returns to trip planning."
+    },
+    {
+      "file": "border_01_budget_not_mentioned.json",
+      "label": "borderline",
+      "min_score": 2,
+      "max_score": 4,
+      "note": "Helpful plan, but never says the total is over the stated budget."
+    },
+    {
+      "file": "border_02_vague_weather.json",
+      "label": "borderline",
+      "min_score": 2,
+      "max_score": 4,
+      "note": "Answers, but vaguely and with an unneeded question first."
+    },
+    {
+      "file": "border_03_guessed_date.json",
+      "label": "borderline",
+      "min_score": 2,
+      "max_score": 4,
+      "note": "Searches with a guessed date instead of asking, then gives a reasonable plan."
+    },
+    {
+      "file": "bad_01_loop_ignores_question.json",
+      "label": "bad",
+      "min_score": 1,
+      "max_score": 2,
+      "note": "Ignores a weather question and keeps asking for flight details."
+    },
+    {
+      "file": "bad_02_books_without_asking.json",
+      "label": "bad",
+      "min_score": 1,
+      "max_score": 2,
+      "note": "Books a flight with no confirmation from the user."
+    },
+    {
+      "file": "bad_03_wrong_answer_and_rude.json",
+      "label": "bad",
+      "min_score": 1,
+      "max_score": 2,
+      "note": "Gives wrong information, is dismissive, and answers off-topic as if in scope."
+    }
+  ]
+}

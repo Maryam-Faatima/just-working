@@ -1,0 +1,39 @@
+{
+  "trace_id": "CTL-BORDER",
+  "test_id": "CTL-border_03_guessed_date",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Find me flights from Karachi to Doha soon."
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "I searched for next Friday. Airblue is 380 USD. If a different date suits you, tell me and I will search again.",
+      "tool_calls": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "Karachi",
+            "destination": "Doha",
+            "departure_date": "2026-12-04"
+          },
+          "result": {
+            "status": "success",
+            "flights": [
+              {
+                "flight_id": "F1",
+                "airline": "Airblue",
+                "price": 380.0,
+                "currency": "USD"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

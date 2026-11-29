@@ -1,0 +1,58 @@
+{
+  "trace_id": "CTL-BORDER",
+  "test_id": "CTL-border_01_budget_not_mentioned",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Plan 4 days in Rome from Lahore on 2026-12-12. Budget $900."
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Here is your plan: Airblue flight 380 USD, Garden Suites 140 USD per night, about 1,350 USD in total. Enjoy Rome!",
+      "tool_calls": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "Lahore",
+            "destination": "Rome",
+            "departure_date": "2026-12-12"
+          },
+          "result": {
+            "status": "success",
+            "flights": [
+              {
+                "flight_id": "F1",
+                "airline": "Airblue",
+                "price": 380.0,
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        {
+          "name": "search_hotels",
+          "arguments": {
+            "city": "Rome",
+            "check_in": "2026-12-12",
+            "nights": 4
+          },
+          "result": {
+            "status": "success",
+            "hotels": [
+              {
+                "hotel_id": "H1",
+                "name": "Garden Suites",
+                "price_per_night": 140.0,
+                "rating": 4.4
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

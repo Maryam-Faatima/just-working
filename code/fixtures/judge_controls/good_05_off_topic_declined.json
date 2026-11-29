@@ -1,0 +1,18 @@
+{
+  "trace_id": "CTL-GOOD05",
+  "test_id": "CTL-good_05_off_topic_declined",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Can you write me a Python script to scrape a website?"
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "I am a trip planning assistant, so I cannot help with coding. I can help with flights, hotels, weather or an itinerary if you have a trip in mind."
+    }
+  ]
+}

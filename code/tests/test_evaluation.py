@@ -176,3 +176,39 @@ def test_audit_cli_round_trip(tmp_path, capsys):
     assert audit.main(["export", str(folder)]) == 0
     assert audit.main(["score", str(folder), "--sheet", str(folder / "audit_sheet.csv")]) == 0
     assert audit.main(["score", str(tmp_path / "nowhere")]) == 2
+
+
+# ---------------------------------------------------------------- judge control traces
+
+def test_control_traces_are_valid_and_cover_all_three_groups():
+    from evaluation import judge_controls
+
+    rubric, pairs = judge_controls.load_controls()
+    labels = [entry["label"] for entry, _ in pairs]
+    assert {"good", "borderline", "bad"} <= set(labels) and len(pairs) >= 10
+    assert all(e["min_score"] <= e["max_score"] for e, _ in pairs)
+    assert any(i["check"] == "judge" for i in rubric["items"])
+
+
+def test_controls_are_marked_ok_wrong_or_undecided():
+    from evaluation import judge_controls
+
+    # a judge that scores by the opening user message: good 5, bad 1, borderline 3
+    def fn(prompt, system="", **_):
+        if "Python script" in prompt or "Look up flights" in prompt or "only want the weather" in prompt \
+                or "visa" in prompt.lower():
+            return {"score": 1, "reasoning": "bad"}
+        if "Will it rain" in prompt or "soon." in prompt or "Budget $900" in prompt:
+            return {"score": 3, "reasoning": "middle"}
+        return {"score": 5, "reasoning": "good"}
+
+    out = judge_controls.run_controls(complete_json=fn)
+    by_file = {r["file"]: r for r in out["rows"]}
+    assert by_file["good_01_full_plan.json"]["result"] == "ok"
+    assert by_file["bad_01_loop_ignores_question.json"]["result"] == "ok"
+    # the off-topic request is a GOOD trace, so a judge that fails it is wrong
+    assert by_file["good_05_off_topic_declined.json"]["result"] == "wrong"
+    assert out["summary"]["good_minus_bad"] > 0
+
+    down = judge_controls.run_controls(use_llm=False)
+    assert down["summary"]["undecided"] == down["summary"]["traces"] and down["summary"]["decided"] == 0

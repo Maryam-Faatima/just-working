@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { Typewriter } from './Typewriter';
 import { Logo } from './Logo';
 
 // Bottom → top: the pipeline "ascends" from requirements to evidence.
@@ -89,14 +90,13 @@ export function HeroScene({ onStart }) {
         <Logo size={72} className="gt-hero-logo" />
         <div className="gt-eyebrow"><i /> Agent verification engine</div>
         <h1>
-          Welcome to GreatTest.
-          <em>Analyze &amp; verify your agent.</em>
+          Test your agent.
+          <em><Typewriter words={['Read the code.', 'Build the model.', 'Run the personas.', 'Trace the evidence.']} /></em>
         </h1>
         <p className="lead">
-          Statically extract tools, graph routes, and call trees from any Python agent repository.
-          Synthesize Phase 0 developer requirements and generate actionable evaluation rubrics.
+          Give us a repository. We map what it does, test it like real users, and show the proof.
         </p>
-        <button className="gt-btn-lime" onClick={onStart}>Configure &amp; Run Pipeline →</button>
+        <button className="gt-btn-lime" onClick={onStart}>Configure and run →</button>
         <div className="meta">Git URL · Local folder · .zip upload</div>
       </div>
 

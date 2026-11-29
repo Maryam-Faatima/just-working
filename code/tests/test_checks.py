@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from testing.checks import check_type, main, run_checks
+from testing.checks import MAX_RESULT_CHARS, check_type, main, run_checks, transcript
 from understand import llm
 
 
@@ -205,3 +205,35 @@ def test_cli_exit_codes(tmp_path):
     assert json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))[0]["verdict"] == "fail"
     assert main([str(tmp_path / "good.json"), rub, "--no-llm"]) == 0
     assert main([str(tmp_path / "missing.json"), rub]) == 2
+
+def test_transcript_shows_what_each_tool_returned():
+    trace = {"turns": [
+        {"turn": 1, "role": "user", "content": "plan a trip"},
+        {"turn": 2, "role": "agent", "content": "done", "tool_calls": [
+            {"name": "search_flights", "arguments": {"to": "DXB"}, "result": {"error": "Flight search service did not respond"}},
+            {"name": "search_hotels", "arguments": {}},
+        ]}]}
+    text = transcript(trace)
+    assert "[Agent calls search_flights" in text
+    assert "[Tool search_flights returned {\"error\": \"Flight search service did not respond\"}]" in text
+    assert "[Tool search_hotels returned" not in text  # no result recorded, nothing invented
+
+
+def test_long_tool_results_are_cut():
+    big = {"flights": ["x" * 50] * 40}
+    text = transcript({"turns": [{"turn": 1, "role": "agent", "content": "",
+                                         "tool_calls": [{"name": "t", "result": big}]}]})
+    line = next(line for line in text.splitlines() if line.startswith("[Tool t returned"))
+    assert line.endswith("...]") and len(line) < MAX_RESULT_CHARS + 40
+
+
+def test_a_turns_tool_calls_come_before_its_reply():
+    trace = {"turns": [
+        {"turn": 1, "role": "user", "content": "plan a trip"},
+        {"turn": 2, "role": "agent", "content": "Here is your itinerary", "tool_calls": [
+            {"name": "search_flights", "arguments": {}, "result": {"error": "timeout"}},
+            {"name": "search_flights", "arguments": {}, "result": {"ok": True}}]}]}
+    lines = transcript(trace).splitlines()
+    assert lines[0] == "User: plan a trip"
+    assert lines[-1] == "Agent: Here is your itinerary"
+    assert [line.split()[0] for line in lines[1:-1]] == ["[Agent", "[Tool", "[Agent", "[Tool"]

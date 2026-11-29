@@ -29,7 +29,7 @@ Team: Maryam Fatima (MF, understanding), Eman Ul Huda (EH, dynamic testing), Ali
 ## Domain facts to keep consistent
 - Statuses: unverified, confirmed, contradicted, unreachable, discovered.
 - Starting confidence: tool by decorator 0.90 (0.95 with LLM), workflow step 0.75 (0.80), developer rule 0.60, LLM-only constraint 0.55.
-- Update steps: confirmed moves 30% of the way to 1, contradicted halves it, unreachable lowers it 20%. Passing runs apply before failing runs. Three completed runs without the tool call are needed for unreachable. These rates are not yet justified by data (MF-5).
+- Update steps: confirmed moves 50% of the way to 1, contradicted lowers it 70%, unreachable lowers it 20%. Passing runs apply before failing runs. Three completed runs without the tool call are needed for unreachable. Confirm and contradict rates are justified by the calibration study (decision 85); unreachable was never exercised by it.
 - Scope: Python agents, LangGraph first, text primary, voice is an extension. Jailbreak and prompt-injection testing is out of scope (confirmed with supervisor).
 - Handbook marks: FYP-1 Final is 50 marks (42.5 demo and defense, 7.5 report). Each member must explain their own files without AI open.
 

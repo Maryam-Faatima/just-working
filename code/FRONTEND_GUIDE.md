@@ -100,3 +100,7 @@ Open your browser at: **`http://localhost:5173`**
 5. **Live Model Changes**:
    - While a run is in progress, a panel at the bottom right lists the model entries that test results have moved (for example `con_003` unverified to contradicted, 60% to 30%), newest first, with the count of tests reconciled so far. It polls `/api/model-changes/{name}` every 1.5 seconds.
    - The same list stays on the Behavioral Model screen after the run.
+
+Landing page: `LandingPage.jsx` wraps `HeroScene` and uses `Reveal`, `CountUp` and `Typewriter`. All motion is CSS in `theme.css` and respects reduced motion.
+
+The run screen shows an entry point card on the test stage when the backend reports `no entry point`; `App.jsx handleAddEntryPoint` saves the answer into the agent's spec and starts the run again. `TestRunsJudgeView` takes `mode="test"` or `mode="judge"`.

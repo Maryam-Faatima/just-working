@@ -244,7 +244,7 @@ def test_developer_rule_flips_the_constraint_but_not_the_capability():
              "description": "cancel_booking was called without confirmation."}
     result = reconcile(store, test_spec, [{"trace": trace, "checks": [check]}])
     constraint = store.get(constraint_id)
-    assert (constraint["status"], constraint["confidence"]) == ("contradicted", 0.3)
+    assert (constraint["status"], constraint["confidence"]) == ("contradicted", 0.18)
     assert constraint["evidence"][-1] == {"source": "runtime", "test_id": "RT-020", "trace_id": "TR-1"}
     assert store.find(type="capability", name="cancel_booking")[0]["status"] == "unverified"
     assert result["finding"]["target_id"] == constraint_id and result["finding"]["severity"] == "critical"

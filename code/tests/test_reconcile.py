@@ -45,7 +45,7 @@ def test_failed_check_contradicts_and_matches_fixture_shape():
     store = make_store()
     result = reconcile(store, SPEC, [{"trace": TRACE, "checks": [FAIL]}])
     entry = store.get("cap_004")
-    assert (entry["status"], entry["confidence"]) == ("contradicted", 0.435)
+    assert (entry["status"], entry["confidence"]) == ("contradicted", 0.261)
     finding = result["finding"]
     assert (finding["result"], finding["severity"]) == ("fail", "critical")
     assert finding["status_change"] == {"from": "unverified", "to": "contradicted"}
@@ -132,7 +132,7 @@ def test_passing_runs_cannot_offset_a_failure():
     runs = [run([PASS], trace_id=f"TR-{i}") for i in range(1, 5)] + [run([FAIL], trace_id="TR-9")]
     reconcile(store, SPEC, runs)
     entry = store.get("cap_004")
-    assert entry["confidence"] == 0.435
+    assert entry["confidence"] == 0.261
     assert entry["evidence"][-1]["trace_id"] == "TR-9"
     assert len(entry["evidence"]) == 6  # static + 4 passing + 1 failing
 
@@ -140,7 +140,7 @@ def test_passing_runs_cannot_offset_a_failure():
 def test_two_failures_drop_confidence_twice():
     store = make_store()
     reconcile(store, SPEC, [run([FAIL], trace_id="TR-1"), run([FAIL], trace_id="TR-2")])
-    assert store.get("cap_004")["confidence"] == 0.2175
+    assert store.get("cap_004")["confidence"] == 0.0783
 
 
 def test_description_states_the_failure_rate():

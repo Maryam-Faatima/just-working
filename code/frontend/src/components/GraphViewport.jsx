@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-const MIN = 0.3;
+const MIN = 0.15;
 const MAX = 3;
 const clamp = (z) => Math.min(MAX, Math.max(MIN, Math.round(z * 1000) / 1000));
 
 // Wraps a graph with pinch / Ctrl+scroll zoom, drag to pan, "fit" and full screen.
 // The parent owns `zoom` and scales its own SVG with it.
-export function GraphViewport({ zoom, setZoom, contentWidth, contentHeight, children, className = '' }) {
+export function GraphViewport({ zoom, setZoom, contentWidth, contentHeight, children, overlay = null, className = '' }) {
   const wrap = useRef(null);
   const scroller = useRef(null);
   const zoomRef = useRef(zoom);
@@ -15,6 +15,7 @@ export function GraphViewport({ zoom, setZoom, contentWidth, contentHeight, chil
   zoomRef.current = zoom;
 
   const zoomAt = useCallback((next, fx, fy) => {
+    touched.current = true;
     const el = scroller.current;
     const old = zoomRef.current;
     const z = clamp(next);
@@ -108,13 +109,29 @@ export function GraphViewport({ zoom, setZoom, contentWidth, contentHeight, chil
     }
   };
 
-  const fit = () => {
+  // Fit the whole graph into the visible area (may enlarge small graphs a little).
+  const fit = useCallback(() => {
     const el = scroller.current;
-    if (!el || !contentWidth || !contentHeight) { setZoom(1); return; }
-    const h = fs ? el.clientHeight : Math.min(el.clientHeight || contentHeight, contentHeight);
-    setZoom(clamp(Math.min((el.clientWidth - 12) / contentWidth, (h - 12) / contentHeight)));
+    if (!el || !contentWidth || !contentHeight || !el.clientWidth) return;
+    const z = Math.min((el.clientWidth - 16) / contentWidth, (el.clientHeight - 16) / contentHeight, 1.4);
+    setZoom(clamp(z));
     el.scrollTo(0, 0);
-  };
+  }, [contentWidth, contentHeight, setZoom]);
+
+  // Show the full graph at first glance, and again when the graph or window size changes,
+  // until the person zooms or pans by hand.
+  const touched = useRef(false);
+  useEffect(() => { touched.current = false; }, [contentWidth, contentHeight]);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return undefined;
+    const auto = () => { if (!touched.current) fit(); };
+    const t = setTimeout(auto, 30);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(auto) : null;
+    if (ro) ro.observe(el);
+    return () => { clearTimeout(t); if (ro) ro.disconnect(); };
+  }, [fit, fs]);
+  const markTouched = () => { touched.current = true; };
 
   return (
     <div ref={wrap} className={`gt-gv ${fs === 'css' ? 'fs' : ''} ${className}`}>
@@ -122,19 +139,20 @@ export function GraphViewport({ zoom, setZoom, contentWidth, contentHeight, chil
         <button type="button" onClick={() => zoomAt(zoomRef.current / 1.25)} title="Zoom out" aria-label="Zoom out">−</button>
         <span title="Pinch, or Ctrl + scroll, to zoom. Drag to move.">{Math.round(zoom * 100)}%</span>
         <button type="button" onClick={() => zoomAt(zoomRef.current * 1.25)} title="Zoom in" aria-label="Zoom in">+</button>
-        <button type="button" onClick={fit} title="Fit to screen" aria-label="Fit to screen">Fit</button>
+        <button type="button" onClick={() => { touched.current = false; fit(); }} title="Fit to screen" aria-label="Fit to screen">Fit</button>
         <button type="button" onClick={toggleFs} title={fs ? 'Exit full screen' : 'Full screen'} aria-label={fs ? 'Exit full screen' : 'Full screen'}>{fs ? '✕' : '⛶'}</button>
       </div>
       <div
         ref={scroller}
         className={`gt-gv-scroll${drag ? ' drag' : ''}`}
-        onPointerDown={onDown}
+        onPointerDown={(e) => { markTouched(); onDown(e); }}
         onPointerMove={onMoveP}
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
         {children}
       </div>
+      {overlay && <div className="gt-gv-pop">{overlay}</div>}
     </div>
   );
 }

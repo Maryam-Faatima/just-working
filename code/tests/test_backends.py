@@ -314,3 +314,92 @@ def test_the_agents_own_env_file_supplies_its_keys(tmp_path):
     assert read_env_file(tmp_path / "missing.env") == {}
     agent = write_agent(tmp_path, "import os\n\ndef respond(messages):\n    return os.environ.get('TAVILY', '')\n")
     assert PythonModuleBackend(agent, "bot.py:respond").run_turn(["hi"]).reply == "xyz"
+
+
+# ------------------------------------------------ automatic entry point search
+
+def _write(root, rel, text):
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def test_a_compiled_graph_is_found_without_langgraph_json(tmp_path):
+    from testing.backends import discover_entry
+    _write(tmp_path, "app/graph.py", "from langgraph.graph import StateGraph\nbuilder = StateGraph(dict)\ngraph = builder.compile()\n")
+    entry, how = discover_entry(tmp_path)
+    assert entry == "app/graph.py:graph" and "found in app/graph.py" in how
+
+
+def test_a_compiled_graph_beats_a_builder_and_a_usual_name_beats_another(tmp_path):
+    from testing.backends import discover_entry
+    _write(tmp_path, "a.py", "b = StateGraph(dict)\n")
+    _write(tmp_path, "z/deep/m.py", "thing = wf.compile()\n")
+    _write(tmp_path, "main.py", "app = wf.compile()\n")
+    assert discover_entry(tmp_path)[0] == "main.py:app"
+
+
+def test_ready_made_agents_are_found(tmp_path):
+    from testing.backends import discover_entry
+    _write(tmp_path, "bot.py", "agent_executor = AgentExecutor(agent=a, tools=t)\n")
+    assert discover_entry(tmp_path)[0] == "bot.py:agent_executor"
+
+
+def test_nothing_is_found_in_a_plain_repo_and_tests_and_venvs_are_skipped(tmp_path):
+    from testing.backends import discover_entry
+    _write(tmp_path, "util.py", "x = 1\ndef f():\n    g = wf.compile()\n")
+    _write(tmp_path, "tests/test_a.py", "graph = wf.compile()\n")
+    _write(tmp_path, ".venv/lib/x.py", "graph = wf.compile()\n")
+    _write(tmp_path, "broken.py", "def (:\n")
+    assert discover_entry(tmp_path) is None
+
+
+def test_the_developers_entry_point_wins_over_the_search(tmp_path):
+    _write(tmp_path, "app/graph.py", "graph = wf.compile()\n")
+    ctx = {"repo_root": tmp_path, "spec": {"run_config": {"entry_point": "mine.py:run"}}}
+    factory, how = choose_backend(ctx)
+    assert factory is not None and how == "python module"
+
+
+def test_the_search_is_used_when_the_developer_gave_none(tmp_path):
+    _write(tmp_path, "app/graph.py", "graph = wf.compile()\n")
+    factory, how = choose_backend({"repo_root": tmp_path, "spec": {}})
+    assert factory is not None and how.startswith("found automatically")
+
+
+def test_the_top_level_graph_beats_the_sub_agents_it_imports(tmp_path):
+    from testing.backends import discover_entry
+    _write(tmp_path, "agents.py", "order_agent = a.compile()\nrefund_agent = b.compile()\n")
+    _write(tmp_path, "shopbot.py", "from agents import order_agent\nshopbot = g.compile()\n")
+    assert discover_entry(tmp_path)[0] == "shopbot.py:shopbot"
+
+
+def test_a_factory_that_returns_a_compiled_graph_is_found_and_uses_the_langgraph_interface(tmp_path):
+    from testing.backends import discover_entry
+    _write(tmp_path, "graph.py", "def build_graph():\n    g = StateGraph(dict)\n    return g.compile()\n")
+    entry, how = discover_entry(tmp_path)
+    assert entry == "graph.py:build_graph" and how.startswith("factory")
+    factory, _ = choose_backend({"repo_root": tmp_path, "spec": {}})
+    assert factory is not None
+
+
+def test_a_bare_file_is_completed_from_inside_the_file(tmp_path):
+    _write(tmp_path, "bot.py", "x = 1\napp = wf.compile()\n")
+    factory, how = choose_backend({"repo_root": tmp_path, "spec": {"run_config": {"entry_point": "bot.py"}}})
+    assert factory is not None and how == "found automatically: app in bot.py"
+
+
+def test_a_bare_file_with_no_agent_in_it_says_what_to_add(tmp_path):
+    _write(tmp_path, "util.py", "x = 1\n")
+    factory, why = choose_backend({"repo_root": tmp_path, "spec": {"run_config": {"entry_point": "util.py"}}})
+    assert factory is None
+    assert "must look like file.py:function" in why and "util.py:graph" in why
+
+
+def test_a_bare_file_outside_the_agent_folder_is_not_read(tmp_path):
+    outside = tmp_path / "outside.py"
+    outside.write_text("app = wf.compile()\n", encoding="utf-8")
+    inner = tmp_path / "repo"
+    inner.mkdir()
+    factory, why = choose_backend({"repo_root": inner, "spec": {"run_config": {"entry_point": "../outside.py"}}})
+    assert factory is None and "must look like" in why

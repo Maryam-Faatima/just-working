@@ -1,0 +1,367 @@
+% MF-9: Requirements traceability chapter and Setup and reproducibility chapter
+% GreatTest, FYP-1 Final report. Written 27 Nov 2026.
+%
+% The preamble below is only so this file compiles on its own. When you paste the two
+% chapters into the report, copy from \chapter{Requirements Traceability} to the end,
+% and make sure the report preamble loads: booktabs, longtable, array, pdflscape.
+% If the report wants sections instead of chapters, change \chapter to \section
+% and \section to \subsection.
+%
+% Section and table numbers cited below (Table 5.5, Section 5.6, Table 4.2) are those of
+% the mid report. Renumber them if the structure changes.
+\documentclass[11pt,a4paper]{report}
+\usepackage[top=1.5in,bottom=1in,left=1.2in,right=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage{booktabs,longtable,array,pdflscape}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[obeyspaces]{url}
+\urlstyle{tt}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\-}\makeatother
+\usepackage{hyperref}
+\newcommand{\code}[1]{\path{#1}}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible,keepspaces=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{document}
+
+% ======================================================================
+\chapter{Requirements Traceability}
+% ======================================================================
+
+\section{Purpose and Method}
+This chapter connects every requirement of Chapter~4 to the design element that answers it, the code that implements it, the tests that check it and the acceptance check that decides whether it is met. It replaces Table~4.3 of the mid report, which stopped at module level and listed the testing lane as planned.
+
+Statuses are as of 27 November 2026 and come from three sources: the repository on \code{develop} at commit \code{e651bd7}, the task tracker (\code{tracking/TRACKING.md}) and the fresh-machine run of Chapter~\ref{ch:setup}, which executed the whole test suite on a clean export of that commit (699 tests passed). The statuses used are:
+\begin{description}[leftmargin=2.2cm,style=nextline,itemsep=1pt]
+  \item[Met] The code exists, its tests pass, and the acceptance check has been carried out.
+  \item[Met (extension)] As above, for a requirement that belongs to an extension rather than the core.
+  \item[Built] The code and its tests exist, but the study or run that gives the final evidence is still open.
+  \item[Planned] Not built. The iteration that will build it is named.
+\end{description}
+A test file is named in full the first time it matters; test counts are the number of test functions that pytest collects from it. Design elements are cited as a project document in \code{docs/} and, where the choice was debated, its number in the decision log (\code{docs/decisions.md}).
+
+\section{Functional Requirements}
+
+\begin{landscape}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.0cm}@{}}
+\caption{Functional requirements: requirement to design, code, tests and acceptance check.}\label{tab:fr-trace}\\
+\toprule
+\textbf{Req.} & \textbf{Requirement (short form)} & \textbf{Design element and code} & \textbf{Tests (count)} & \textbf{Acceptance check} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Req.} & \textbf{Requirement (short form)} & \textbf{Design element and code} & \textbf{Tests (count)} & \textbf{Acceptance check} & \textbf{Status}\\
+\midrule
+\endhead
+\midrule \multicolumn{6}{r}{\emph{continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\multicolumn{6}{@{}l}{\textbf{Module 1: Requirements elicitation and rubric (Phase 0)}}\\
+FR-0.1 & Ask the questionnaire inside the pipeline and save a specification & \code{understand/phase0.py}; \code{schemas/requirements_spec.schema.json}; \code{docs/phase0.md}; decision 39 & \code{tests/test_phase0.py} (47) & A terminal run asks the questions and saves \code{spec.json}; the next run offers to reuse it & Met\\
+FR-0.2 & Reuse saved answers, accept a specification file, or run without questions & \code{phase0.py}; options \code{--spec} and \code{--no-ask} in \code{pipeline.py} & \code{test_phase0.py}; \code{tests/test_pipeline.py} (26) & \code{--no-ask} on a clean machine runs all nine stages with the default rubric (Chapter~\ref{ch:setup}) & Met\\
+FR-0.3 & Validate the specification before the repository is opened; exit code 2 if invalid & \code{phase0.load_spec}; decisions 35, 41, 50 & \code{test_phase0.py}; \code{test_pipeline.py} & An invalid specification exits with code 2 before the source is opened & Met\\
+FR-0.4 & Add each developer rule as a constraint entry and generate the rubric (U1 to U3 plus one item per rule) & \code{phase0.py}; \code{schemas/rubric.schema.json}; optional \code{check_type} and \code{phrases} on rubric items (decision 53) & \code{test_phase0.py}; \code{tests/test_schemas.py} (14) & Every rule appears as a constraint entry and as a rubric item that names that entry & Met\\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Module 2: Static understanding (Phase 1)}}\\
+FR-1.1 & Accept a folder, zip or public git URL; record the commit hash & \code{understand/acquire.py}; decisions 13, 40 & \code{tests/test_acquire.py} (28) & A git scan records the commit hash; a zip with a wrapper folder is stepped into & Met\\
+FR-1.2 & Extract tools, registrations, nodes and edges without importing the target code & \code{understand/scanner.py}; decision 1 & \code{tests/test_scanner.py} (17) & A sample agent's tools, nodes and edges are extracted with file and lines & Met\\
+FR-1.3 & Build a direct-call graph; report every unresolved call with a reason; record the tools each step reaches & \code{understand/callgraph.py}; \code{docs/callgraph.md}; decisions 28, 30 & \code{tests/test_callgraph.py} (21) & A call through an untyped variable is listed as unresolved with a reason & Met\\
+FR-1.4 & Behavioral Model V0 entries carry evidence, detection source, confidence and status & \code{understand/model_store.py}; \code{schemas/model_entry.schema.json}; \code{fixtures/model_v0.json}; decisions 8, 14 & \code{tests/test_model_store.py} (11); \code{test_schemas.py} & Every V0 entry has at least one evidence item, a detection source and a confidence in $[0,1]$, and validates against the schema & Met\\
+FR-1.5 & Accept an LLM claim only if the cited code exists and the quote is real code; count every rejection & \code{understand/infer.py}; \code{docs/llm_and_inference.md}; decisions 15, 21 & \code{tests/test_infer.py} (33); \code{tests/test_llm.py} (22) & A reply citing lines outside the part, or quoting a docstring, is rejected and counted & Met\\
+FR-1.6 & Read documentation as background, never as evidence; never read secret files & \code{understand/context_files.py}; \code{docs/context_files.md}; decisions 45, 46 & \code{tests/test_context_files.py} (12) & A \code{.env} in the target is never read; secret-like values are redacted & Met\\
+FR-1.7 & Five statuses and a bounded confidence update; schema validation on load and save & \code{model_store.py}; \code{understand/confidence.py}; Section~5.6; decision 85 sets the final step rates & \code{test_model_store.py}; \code{tests/test_confidence.py} (7); \code{tests/test_calibration.py} (32) & Confidence stays in bounds and only the five statuses are accepted & Met\\
+FR-1.8 & Run all stages from one command and write a per-stage status summary & \code{pipeline.py}; \code{understand/outputs.py}; \code{understand/html_report.py}; \code{docs/pipeline.md}; decision 27 & \code{test_pipeline.py} (26); \code{tests/test_outputs.py} (16); \code{tests/test_html_report.py} (8) & \code{python -m pipeline} on the target agent writes every output and \code{run_summary.json} (run on a clean machine, nine stages, no errors) & Met\\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Module 3: Dynamic testing (Phase 2)}}\\
+FR-2.1 & Adapter sends a message, resets the session and returns a schema-valid trace & \code{testing/adapter.py}; \code{testing/backends.py}; \code{python_bridge.py}; \code{travel_bridge.py}; \code{docs/agent_interface.md}; decisions 57, 72, 76, 86 & \code{tests/test_adapter.py} (12); \code{tests/test_backends.py} (42) & A two-message conversation produces a schema-valid trace with four turns & Met\\
+FR-2.2 & Record a crash or timeout in the trace and keep GreatTest running & \code{adapter.py}; \code{testing/runner.py}; \code{docs/runner.md} & \code{test_adapter.py}; \code{tests/test_runner.py} (32) & An agent that exceeds the time limit gives \code{timeout}; a failing agent gives \code{crashed}; the run continues & Met\\
+FR-2.3 & Generate multi-turn persona tests with goal, persona, turn budget and success criteria & \code{testing/generator.py} (fixed recipe, no LLM, decision 56); \code{testing/simulator.py} (LLM persona, decision 55); \code{runner.py} & \code{tests/test_generator.py} (24); \code{tests/test_simulator.py} (16); \code{test_runner.py} & A test specification drives a multi-turn conversation within its turn budget. Seed tests are generated without a key; tests that need the user simulator are not run without one & Met\\
+FR-2.4 & Evaluate traces with deterministic checks and an LLM judge & \code{testing/checks.py} (decisions 53, 63, 70); \code{testing/judge.py}, \code{judge_all.py} (decisions 61, 62, 87 to 89); \code{docs/checks.md} & \code{tests/test_checks.py} (34); \code{tests/test_judge.py} (44); \code{tests/test_judge_all.py} (12) & A trace that breaks a must-always rule fails that item (live flip GT-101, Table~\ref{tab:evidence}). The judge runs on every trace, but its reliability study is still open & Met for checks; judge Built\\
+FR-2.5 & Reconcile check results with the model; update status and confidence & \code{understand/reconcile.py}; \code{testing/campaign.py}; Table~5.5; decisions 63, 64, 85 & \code{tests/test_reconcile.py} (13); \code{tests/test_campaign.py} (18) & A failed check on a completed run sets the targeted entry to \code{contradicted} and lowers its confidence (shown live on the real target agent, GT-101: 0.6 to 0.075, failed 3 of 3 runs) & Met\\
+FR-2.6 & Choose further tests from coverage gaps and uncertain claims; stop on defined criteria & Not built. Seed tests only; \code{docs/generator.md} places adaptive tests in Iteration~3 & none & With a fixed budget, adaptive selection finds at least as many failures as unranked selection & Planned (FYP-2)\\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Module 4: Evidence and reporting (Phase 3)}}\\
+FR-3.1 & Evidence graph linking code, claim, test, trace and finding & \code{evidence/graph.py}; Figure~1.1 and the entity relationship diagram & \code{tests/test_evidence_graph.py} (68) & Each entry links to its code or rule, and each finding to its trace, test and entry & Met\\
+FR-3.2 & Report with coverage, severity, reproducibility, model changes and evidence & \code{evidence/report.py}; \code{understand/html_report.py} & \code{test_evidence_graph.py}; \code{test_html_report.py} & The report lists entries and every finding with evidence and reproducibility; it now includes a judge score for every run & Met\\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Extensions}}\\
+FR-X.1 & Local API and web interface to start analyses and view outputs & \code{api.py}; \code{frontend/}; \code{docs/api.md}; decisions 48, 49 & \code{tests/test_api.py} (24) & The interface runs an analysis and shows the real outputs, with no simulated results & Met (extension)\\
+FR-X.2 & AI chatbot answering from the evidence graph only & Not built; read-only layer over Phase 3 & none & Answers cite evidence or say none exists & Planned (FYP-2)\\
+FR-X.3 & Voice adapter with the same trace and finding schemas & Not built & none & A voice run produces a schema-valid trace with modality \code{voice} & Planned (FYP-2)\\
+\end{longtable}
+\end{landscape}
+
+\section{Non-Functional Requirements}
+
+\begin{landscape}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.0cm}@{}}
+\caption{Non-functional requirements: requirement to design, code, tests and acceptance check.}\label{tab:nfr-trace}\\
+\toprule
+\textbf{Req.} & \textbf{Requirement (short form)} & \textbf{Design element and code} & \textbf{Tests (count)} & \textbf{Acceptance check} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Req.} & \textbf{Requirement (short form)} & \textbf{Design element and code} & \textbf{Tests (count)} & \textbf{Acceptance check} & \textbf{Status}\\
+\midrule
+\endhead
+\midrule \multicolumn{6}{r}{\emph{continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+NFR-R1 & A crash or timeout of the agent never crashes GreatTest and never changes the model & Decision 23; \code{reconcile.py}; \code{adapter.py} & \code{test_adapter.py}; \code{test_runner.py}; \code{test_reconcile.py} & A crashed run yields a critical finding and leaves status and confidence unchanged & Met\\
+NFR-R2 & Malformed LLM output is rejected without raising, and counted & Decision 18; \code{infer.py} & \code{test_infer.py}; \code{test_llm.py} & A reply that is not JSON, or has non-text fields, is rejected and counted & Met\\
+NFR-R3 & Retries of LLM and agent calls are bounded & \code{llm.py}; decision 22 (two tries per batch) & \code{test_llm.py}; \code{test_infer.py} & A dropped connection is retried once, then reported as an LLM error & Met\\
+NFR-R4 & A missing key or unavailable provider degrades the run to the rule-based model & \code{pipeline.py} stage \code{infer}; \code{llm.py} & \code{test_pipeline.py}; \code{test_llm.py} & Run on a clean machine with no keys set: \code{infer} reports a warning, the rule-based model is kept, the other stages finish, exit code 0 & Met\\
+NFR-U1 & Questionnaire asks only what the code cannot reveal (about 16 questions) and re-asks invalid answers & \code{phase0.py}; \code{phase0_questions.md} & \code{test_phase0.py} & The short questionnaire has 16 numbered questions; an invalid answer is asked again on the spot & Met\\
+NFR-U2 & The whole analysis starts from one command & \code{pipeline.py}; decision 27 & \code{test_pipeline.py} & One command ran all nine stages on a clean machine & Met\\
+NFR-U3 & Reports are readable by people who did not write the agent & \code{evidence/report.py}; \code{html_report.py} & none (a reading study is not automated) & Not yet evidenced; needs feedback from readers outside the team & Planned\\
+NFR-P1 & A full analysis of a sample agent finishes within 20 minutes & Disk cache; \code{llm.py} & none & Without an LLM the nine stages take about one second. A timed run with a real key on the three gold agents is part of the Phase 1 evaluation (MF-6) and has not been done & Not measured\\
+NFR-P2 & A repeated run with unchanged prompts makes no new LLM calls & Decision 16; disk cache in \code{llm.py} & \code{test_llm.py} & The second identical request is served from the cache & Met\\
+NFR-P3 & Each agent turn has a time limit & \code{adapter.py}; \code{runner.py} & \code{test_adapter.py} (including a real subprocess timeout); \code{test_runner.py} & A hung agent is stopped and recorded as \code{timeout} & Met\\
+NFR-S1 & Side-effecting tools are mocked or sandboxed during tests & Target agent: sandbox booking, no payment, email or network client in the booking service & \code{target_agent/tests/test_safety.py} (target agent's own suite, run in a separate CI job) & Bookings are labelled simulated; a simulated write must return a sandbox result & Met\\
+NFR-S2 & Keys come from the environment or a local \code{.env}; never committed, logged or written to outputs & \code{llm.py}; \code{.gitignore}; decisions 17, 67 & \code{test_context_files.py}; \code{test_llm.py} & A scan of outputs and logs finds no key; \code{.llm_cache/} is no longer tracked by git & Met\\
+NFR-S3 & Target code is parsed, never executed, in Phase 1; in Phase 2 the agent runs in a separate process & \code{scanner.py}; \code{adapter.py}; Section~5.5 (agent in a separate process) & \code{test_scanner.py}; \code{test_adapter.py} & Scanning never imports the target; each agent turn runs in its own process & Met\\
+NFR-S4 & Unsafe zips are rejected; git URLs restricted & \code{acquire.py} & \code{test_acquire.py} (28) & Zip-slip, symbolic-link and oversized archives are rejected before anything is written & Met\\
+\end{longtable}
+\end{landscape}
+
+\section{Evidence Artefacts Beyond the Requirement List}
+Several Iteration~2 deliverables are not requirements in Chapter~4 but are the evidence that the requirements are met well, not only met. Table~\ref{tab:evidence} traces them in the same way.
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\textbf{Task and supports} & \textbf{Code, tests, documents} & \textbf{Decisions} & \textbf{Status and result}\\
+\midrule
+Live flip demo (MF-4); FR-2.4, FR-2.5 & \code{fixtures/travel_flip_test.json}, \code{spec_travel.json}; evidence in \code{outputs/target_agent_flip} & 63, 64, 70 & Done. Test GT-101 moved the constraint ``confirm before booking'' from unverified to contradicted on the real target agent, 0.6 to 0.075, failed 3 of 3 runs, critical finding. It exposed a checker gap, fixed in decision 70\\
+Confidence calibration (MF-5); FR-1.7 & \code{testing/calibration.py}; \code{tests/test_calibration.py} (32); \code{docs/calibration.md} & 83, 84, 85 & Done. 112 runs. Final step rates 0.50, 0.70, 0.20 give Brier 0.0205 and ECE 0.059. Limits: the unreachable rate was not exercised, and the claim wording was revised twice on the same runs\\
+Cached V0 fallback (MF-8); NFR-R4 & \code{understand/cached_v0.py}; \code{tests/test_cached_v0.py} (10); \code{docs/cached_v0.md} & 73 & Done. Used automatically when the LLM fails, or with \code{--cached-v0}\\
+Phase 1 gold-standard evaluation (MF-6); FR-1.3 to FR-1.5 & \code{scripts/eval_phase1.py}; \code{tests/test_eval_phase1.py} (12); gold files in \code{fixtures/gold/}; \code{docs/evaluation.md} & none & Built. The run with a real key on the three gold agents is still to do, so no final numbers are claimed here\\
+Reproducibility study (EH-6); FR-2.3 & \code{testing/repro_study.py}; \code{tests/test_repro_study.py} (27); \code{docs/repro_study.md} & 75 & Built. The live run on the travel agent is still to do\\
+Judge reliability study (AY-7); FR-2.4 & \code{testing/judge_all.py}; \code{tests/test_judge_all.py} (12); \code{docs/judge.md} & 87 to 89 & Built. A positive control passes (a known good trace scores 5 of 5). On the target agent all 27 judged traces scored exactly 2, which needs checking for a harsh judge or a rubric gap before any claim. Human labels are still open\\
+Release pipeline (MF-7); NFR-U2 & \code{.github/workflows/cd.yml}, \code{ci.yml}; \code{Dockerfile} & none & Reviewed. The CD run on GitHub has not yet been seen after a merge to \code{main}\\
+\bottomrule
+\end{tabular}
+\caption{Evidence artefacts that support the requirements.}\label{tab:evidence}
+\end{table}
+
+\section{Test Evidence Summary}
+The suite on \code{develop} holds 699 tests in 33 files. On a clean machine without the target agent's packages, 687 pass and 5 are skipped (two adapter tests that start the real agent, and three that need \code{langgraph} or \code{langchain_core}); with those packages installed, all 699 pass, as in the CI job. The mid report reported 309 passing tests with 2 skipped, so the suite has grown by about 390 tests, most of them in the testing lane and the calibration and study code. Table~\ref{tab:testcounts} lists the count per file.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}lrlrlr@{}}
+\toprule
+\textbf{File (\code{tests/})} & \textbf{Tests} & \textbf{File} & \textbf{Tests} & \textbf{File} & \textbf{Tests}\\
+\midrule
+\code{test_acquire} & 28 & \code{test_infer} & 33 & \code{test_repro_study} & 27\\
+\code{test_adapter} & 12 & \code{test_judge} & 44 & \code{test_runner} & 32\\
+\code{test_api} & 24 & \code{test_judge_all} & 12 & \code{test_scanner} & 17\\
+\code{test_backends} & 42 & \code{test_langchain_support} & 8 & \code{test_schemas} & 14\\
+\code{test_cached_v0} & 10 & \code{test_llm} & 22 & \code{test_simulator} & 16\\
+\code{test_calibration} & 32 & \code{test_llm_shim} & 5 & \code{test_smoke} & 1\\
+\code{test_callgraph} & 21 & \code{test_model_store} & 11 & & \\
+\code{test_campaign} & 18 & \code{test_outputs} & 16 & & \\
+\code{test_checks} & 34 & \code{test_phase0} & 47 & & \\
+\code{test_confidence} & 7 & \code{test_pipeline} & 26 & & \\
+\code{test_context_files} & 12 & \code{test_recorded_trace} & 3 & & \\
+\code{test_eval_phase1} & 12 & \code{test_reconcile} & 13 & & \\
+\code{test_evidence_graph} & 68 & \code{test_html_report} & 8 & & \\
+\code{test_generator} & 24 & & & & \\
+\midrule
+\multicolumn{6}{@{}l}{Total 699. The target agent's own suite (95 tests in the mid report) runs in a separate CI job.}\\
+\bottomrule
+\end{tabular}
+\caption{Tests per file on the \texttt{develop} branch, collected by pytest on 27 November 2026.}\label{tab:testcounts}
+\end{table}
+
+\section{Gaps and Honest Limits}
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Planned, not built:} adaptive test selection (FR-2.6), the chatbot (FR-X.2) and the voice adapter (FR-X.3). None of them is claimed as working.
+  \item \textbf{Not measured:} NFR-P1 with a real LLM key, and NFR-U3 (readability of reports) with outside readers.
+  \item \textbf{Open evidence:} the Phase 1 gold-standard numbers (MF-6), the live reproducibility run (EH-6), and the judge reliability study (AY-7). Statuses above say Built, not Met, for these.
+  \item \textbf{Known defect:} rerunning the check stage on the same traces applies the confidence steps a second time. It is recorded in the tracker and does not affect a single run.
+  \item \textbf{Not re-run for this chapter:} the target agent's own 95 tests, the frontend build, the Docker image build, and the CD workflow on GitHub.
+\end{itemize}
+
+% ======================================================================
+\chapter{Setup and Reproducibility}\label{ch:setup}
+% ======================================================================
+
+\section{What This Chapter Shows}
+A reader with a clean computer, Python and git can install GreatTest, check it, and run the whole pipeline in a few minutes, without any API key. This chapter gives the steps, the options, the outputs to expect, and the record of a fresh-machine test that was done to check the steps themselves, not to repeat what the team had already done on its own machines.
+
+\section{Prerequisites}
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Needed for} & \textbf{Note}\\
+\midrule
+Python 3.11 or newer & Everything & CI uses 3.12 and the fresh-machine test used 3.12. Python 3.10 fails when the tests import \code{datetime.UTC}, which does not exist before 3.11\\
+git & Scanning a git URL & Not needed for a local folder or a zip file\\
+\code{requirements.txt} packages & The framework & \code{pytest}, \code{ruff} 0.17.0, \code{jsonschema}, \code{fastapi}, \code{uvicorn}, \code{python-multipart}, \code{httpx}\\
+\code{target_agent/requirements.txt} & Running the real target agent and the tests that use it & LangGraph, FastAPI, Streamlit and others; a larger download. Optional\\
+Gemini or Groq API key & LLM inference, the user simulator and the judge & Optional. Without a key the pipeline keeps the rule-based model and reports a warning\\
+Node.js and npm & The web interface only & Optional extension\\
+Docker & The release image only & Optional; not used for a normal run\\
+\bottomrule
+\end{tabular}
+\caption{Prerequisites.}
+\end{table}
+
+\section{Installation}
+From the folder that holds \code{pipeline.py}:
+
+\textbf{Windows (Command Prompt)}
+\begin{lstlisting}
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+\end{lstlisting}
+
+\textbf{macOS or Linux}
+\begin{lstlisting}
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+\end{lstlisting}
+
+The \code{.env} file is only needed to use an LLM. Open it and set \code{GEMINI_API_KEY} and/or \code{GROQ_API_KEY}. Optional lines allow spare keys (\code{GEMINI_API_KEYS}, \code{GROQ_API_KEYS}, comma separated, used in turn when one runs out of quota), model overrides (\code{GEMINI_MODEL}, \code{GROQ_MODEL}) and, for the hosted backend only, the allowed frontend address (\code{CORS_ORIGINS}). Real environment variables take priority over the file, and the file is never committed.
+
+\section{Verifying the Installation}
+Run the same two commands as CI:
+\begin{lstlisting}
+ruff check .
+pytest -q
+\end{lstlisting}
+Expected on a machine without the target agent's packages: \code{All checks passed!} from ruff, then \code{687 passed, 5 skipped}. To run the five skipped tests as well, as CI does:
+\begin{lstlisting}
+pip install -r target_agent/requirements.txt
+pytest -q tests
+\end{lstlisting}
+Expected: \code{699 passed}.
+
+\section{Running GreatTest}
+One command runs every stage on one agent; a git URL, a zip file or a folder is accepted:
+\begin{lstlisting}
+python -m pipeline https://github.com/AnshikaaaSh/trip-planner-agent
+python -m pipeline D:\agents\my_agent --no-ask --no-llm
+\end{lstlisting}
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}>{\ttfamily}p{3.4cm}p{10cm}@{}}
+\toprule
+\textbf{Option} & \textbf{Effect}\\
+\midrule
+\verb|--ask| & Ask the Phase 0 questionnaire again, even if saved answers exist\\
+\verb|--no-ask| & Never ask; use the default rubric (for scripts and CI)\\
+\verb|--spec FILE| & Use a saved specification file instead of asking\\
+\verb|--no-llm| & Skip LLM inference; keep the rule-based model\\
+\verb|--cached-v0| & Use the saved model snapshot instead of calling the LLM\\
+\verb|--name NAME| & Name of the output folder under \code{outputs/}\\
+\verb|--out DIR| & Base folder for outputs\\
+\verb|--open| & Open the HTML report when the run finishes\\
+\bottomrule
+\end{tabular}
+\caption{Pipeline options.}
+\end{table}
+A git URL is cloned fresh on every run, overwriting the previous clone. The entry point of the agent under test is searched for first, and the developer is asked only when none is found (decision 86). The exit code is 0 when every stage is ok, a warning or skipped, 1 when a stage failed, and 2 when the source could not be opened or the specification is invalid.
+
+\subsection{Expected output}\label{sec:outputs}
+The run prints one line per stage. On the team's target agent, with no key and \code{--no-ask}, the stages are:
+\begin{lstlisting}
+[1/9] spec      skipped  no spec: the model is built from code only ...
+[2/9] scan      ok       62 files, 10 tools, 16 nodes, 27 edges, 4 doc/config files
+[3/9] callgraph ok       241 functions, 416 resolved calls, 0 agent calls, 659 unresolved
+[4/9] model     ok       10 capabilities, 16 workflow steps from the code; rubric has 1 items
+[5/9] infer     warning  LLM unavailable, kept the rule-based model (...)
+[6/9] test      ok       generated 10 seed test(s); 0 test(s) x 3 run(s): ... 10 not run
+[7/9] check     ok       skipped: no traces yet
+[8/9] judge     ok       no traces to judge
+[9/9] report    ok       evidence graph: 63 nodes, 52 edges
+\end{lstlisting}
+(Times are omitted. The whole run took about one second.) Results go to \code{outputs/<agent>/}, which is ignored by git: \code{scan.json}, \code{scan.md}, \code{scan.html}, \code{callgraph.json}, \code{callgraph.md}, \code{model_v0_rule.json} (code only), \code{model_v0.json} (code, developer rules and LLM), \code{rubric.json}, \code{spec.json} (when the questionnaire was answered), \code{test_specs.json}, \code{test_run.json}, \code{traces/}, \code{evidence_graph.json}, \code{report.md} and \code{run_summary.json}.
+
+Tests that need the LLM user simulator are generated but not run without a key; this is why stage 6 above reports ten tests not run. With a key, those tests run against the agent, and stages 7 and 8 check and judge the traces.
+
+\subsection{Running one stage by hand}
+\begin{lstlisting}
+python -m understand.scanner <repo folder>
+python -m understand.infer outputs/<agent>/scan.json --repo <repo folder>
+python -m testing.adapter "message" --out trace.json
+python -m testing.checks trace.json rubric.json
+\end{lstlisting}
+The last command prints one result per rubric rule and exits 0 when all pass, 1 when a rule fails and 2 on an input error.
+
+\subsection{Web interface (extension)}
+\begin{lstlisting}
+uvicorn api:app --host 127.0.0.1 --port 8000 --reload
+cd frontend
+npm install
+npm run dev
+\end{lstlisting}
+The API only accepts requests from the frontend address and only runs the pipeline; it is a thin bridge, not a second implementation (decisions 48 and 49). The hosted deployment uses the Vercel frontend and a Render backend.
+
+\section{Fresh-Machine Test Record}
+The steps above were checked on a clean machine so that they do not depend on files that exist only on the team's computers.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Detail}\\
+\midrule
+Date and source & 27 November 2026; a clean export of \code{develop} at commit \code{e651bd7} made with \code{git archive}. It holds only tracked files, so there is no \code{.env}, no \code{.llm_cache}, no virtual environment and no earlier outputs\\
+Machine & Ubuntu Linux virtual machine; Python 3.12.16 in a new virtual environment; no API keys in the environment\\
+Install & \code{pip install -r requirements.txt} finished in about half a minute\\
+Lint & \code{ruff check .}: all checks passed\\
+Tests, framework only & \code{pytest -q}: 687 passed, 5 skipped, 16 seconds\\
+Tests with agent packages & After \code{pip install -r target_agent/requirements.txt}: 699 passed, 0 skipped, 67 seconds\\
+Pipeline, no key & \code{python -m pipeline target_agent --no-ask} (and with \code{--no-llm}): nine stages ran, \code{infer} gave a warning with the provider messages, exit code 0, all the output files listed in Section~\ref{sec:outputs} written\\
+\bottomrule
+\end{tabular}
+\caption{Result of the fresh-machine test.}
+\end{table}
+
+\textbf{What the test found.} Two defects, both about setup and not about behaviour. First, the repository did not state a Python version, and on Python 3.10 the test suite stopped at the first import with \code{cannot import name UTC from datetime}; the README and this chapter now state Python 3.11 or newer. Second, the Docker ignore file was committed as \code{dockerignore}, without the leading dot, so Docker never read it; it is renamed to \code{.dockerignore}. The Dockerfile copies only the folders it names, so no secret was copied before the fix, but the build context was larger than intended.
+
+\textbf{What the test did not cover.} It did not use a real LLM key, so inference, the user simulator and the judge were not run end to end on the fresh machine. It ran on Linux, not on Windows or in GitHub Codespaces. It did not run the target agent's own 95 tests, build the frontend, build the Docker image, or run the CD workflow. A private repository cannot be cloned anonymously, so the clean copy was exported from the local clone, which is equivalent to a clone of the same commit.
+
+\section{Troubleshooting}
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+\textbf{Symptom} & \textbf{Cause and fix}\\
+\midrule
+\code{ImportError: cannot import name 'UTC'} & Python older than 3.11. Install Python 3.11 or 3.12 and recreate the virtual environment\\
+\code{infer} shows a warning: \code{GEMINI_API_KEY not set} & No key found. Expected without a key; add a key to \code{.env} to enable inference, or pass \code{--no-llm} to silence it\\
+\code{infer} fails with a quota or rate-limit message & Free-tier limit reached. Add spare keys in \code{GEMINI_API_KEYS} or \code{GROQ_API_KEYS}; repeated identical requests are served from the cache and cost nothing\\
+Stage 6 says tests are \emph{not run} & Those tests need the user simulator, which needs an LLM key\\
+Five tests skipped & The target agent's packages are not installed; run \code{pip install -r target_agent/requirements.txt}\\
+A git URL scan fails with a clone error & Private repository (not supported), a wrong URL, or git missing from the path. Download the code as a zip file or use a local folder\\
+Exit code 2 before any question & The source does not exist, a zip failed the safety checks, or the specification is invalid\\
+\bottomrule
+\end{tabular}
+\caption{Common problems.}
+\end{table}
+
+\section{Release Image}
+\code{Dockerfile} builds a Python 3.12 image of the pipeline and the local API. API keys are never baked in; they are passed when the container runs. The CD workflow (\code{.github/workflows/cd.yml}) re-runs CI and builds, smoke-tests and pushes the image only if CI passes, and creates a release when a tag starting with \code{v} is pushed. The workflow has been reviewed but has not yet been seen running on GitHub, so this section describes the intended release path and not a tested one.
+
+\end{document}

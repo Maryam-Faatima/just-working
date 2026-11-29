@@ -178,6 +178,7 @@ export function CallGraphView({ callgraphData }) {
   const [showAll, setShowAll] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
+  const [pop, setPop] = useState(false);
   const [hoverId, setHoverId] = useState(null);
   const [search, setSearch] = useState('');
   const [showLimits, setShowLimits] = useState(false);
@@ -224,6 +225,53 @@ export function CallGraphView({ callgraphData }) {
   const externals = selected ? [...(ix.externalBy.get(selected.id) || new Map()).entries()] : [];
   const unresolved = selected ? (ix.unresolvedBy.get(selected.id) || []) : [];
   const stepInfo = mode === 'steps' ? stepsWithRoots[stepIdx] : null;
+
+  const detailPanel = selected && pop ? (
+    <div className="gt-glass cg-detail">
+      <button type="button" className="cg-x" onClick={() => setPop(false)} aria-label="Close details">✕</button>
+            <>
+              <div className="cg-dh">
+                <span className="gt-badge">{selected.kind}</span>
+                <h3>{selected.name}</h3>
+                <code>{selected.file}:{selected.line}{selected.end ? `–${selected.end}` : ''}</code>
+              </div>
+              {selected.docstring && <p className="doc">{selected.docstring}</p>}
+              {selected.type === 'agent' && selected.tools.length > 0 && (
+                <div className="cg-sec"><div className="h">Tools it can use</div><div className="gt-chips">{selected.tools.map((t) => <span className="gt-chip" key={t}>{t}</span>)}</div></div>
+              )}
+              <button type="button" className="gt-btn-lime sm" style={{ width: '100%', justifyContent: 'center', marginBottom: '14px' }} onClick={() => focusOn(selected.id)}>Center the graph here</button>
+
+              <div className="cg-sec">
+                <div className="h">Called by <b>{callers.length}</b></div>
+                {callers.length === 0 && <div className="none">Nothing in the repo calls this directly.</div>}
+                {callers.map((c) => <button type="button" key={c.id} className="cg-link" onClick={() => focusOn(c.id)}>{clip(c.name, 34)}<span>{base(c.file)}</span></button>)}
+              </div>
+              <div className="cg-sec">
+                <div className="h">Calls <b>{callees.length}</b></div>
+                {callees.length === 0 && <div className="none">No direct calls to other repo functions.</div>}
+                {callees.map((e) => {
+                  const n = ix.nodes.get(e.to);
+                  return <button type="button" key={e.to} className="cg-link" onClick={() => focusOn(e.to)}>{clip(n.name, 30)}<span>{e.lines.length ? `line ${e.lines[0]}` : base(n.file)}</span></button>;
+                })}
+              </div>
+              {externals.length > 0 && (
+                <div className="cg-sec">
+                  <div className="h">External calls <b>{externals.length}</b></div>
+                  <div className="gt-chips">{externals.slice(0, 12).map(([name, n]) => <span className="gt-chip" key={name}>{name}{n > 1 ? ` ×${n}` : ''}</span>)}</div>
+                </div>
+              )}
+              {unresolved.length > 0 && (
+                <div className="cg-sec">
+                  <div className="h">Could not be resolved <b>{unresolved.length}</b></div>
+                  {unresolved.slice(0, 6).map((u, i) => (
+                    <div className="cg-unres" key={i}><code>{u.call}</code><span>line {u.line} · {u.reason}</span></div>
+                  ))}
+                  {unresolved.length > 6 && <div className="none">+{unresolved.length - 6} more</div>}
+                </div>
+              )}
+            </>
+    </div>
+  ) : null;
 
   return (
     <div className="cg animate-fade-in">
@@ -298,7 +346,7 @@ export function CallGraphView({ callgraphData }) {
               <button type="button" className="gt-btn-ghost" style={{ padding: '7px 16px', fontSize: '12px' }} onClick={() => { setMode('focus'); setSelectedId(null); }}>Find a function</button>
             </div>
           )}
-          <GraphViewport zoom={zoom} setZoom={setZoom} contentWidth={width} contentHeight={height}>
+          <GraphViewport zoom={zoom} setZoom={setZoom} contentWidth={width} contentHeight={height} overlay={detailPanel}>
             {view.cols.length === 0 ? (
               <div className="cg-empty-inline">
                 {mode === 'steps' ? 'This step has no code entry point recorded, so there is nothing to draw.' : 'Pick a function on the left.'}
@@ -331,7 +379,7 @@ export function CallGraphView({ callgraphData }) {
                   return (
                     <g key={id} transform={`translate(${p.x},${p.y})`} className={`cg-node${isSel ? ' sel' : ''}${dim ? ' dim' : ''}`}
                       onMouseEnter={() => setHoverId(id)} onMouseLeave={() => setHoverId(null)}
-                      onClick={() => setSelectedId(id)} onDoubleClick={() => focusOn(id)}>
+                      onClick={() => { setSelectedId(id); setPop(true); }} onDoubleClick={() => focusOn(id)}>
                       <title>{`${n.name}\n${n.file}:${n.line}\nDouble-click to center on this function`}</title>
                       <rect width={NODE_W} height={NODE_H} rx="14" className="body" style={isSel ? { stroke: color } : undefined} />
                       <rect width="6" height={NODE_H} rx="3" style={{ fill: color }} />
@@ -364,7 +412,7 @@ export function CallGraphView({ callgraphData }) {
               {(data.agents || []).length > 0 && <span><i style={{ background: AGENT_COLOR }} />agent</span>}
               {ix.files.length > 8 && <span className="more">+{ix.files.length - 8} more files</span>}
             </div>
-            <div className="cg-hint">Hover to trace a path · click for details · double-click to center · dashed lines loop back</div>
+            <div className="cg-hint">Hover to trace a path · click a box for details · double-click to center · dashed lines loop back</div>
           </div>
 
           <button type="button" className="gt-link-btn" style={{ marginTop: '12px' }} onClick={() => setShowLimits((v) => !v)}>
@@ -384,56 +432,6 @@ export function CallGraphView({ callgraphData }) {
           )}
         </section>
 
-        <aside className="gt-glass cg-detail">
-          {!selected ? (
-            <div className="cg-pick">
-              <div className="big">Select a function</div>
-              <p>Click any box in the graph to see who calls it, what it calls, and where in the file it lives.</p>
-            </div>
-          ) : (
-            <>
-              <div className="cg-dh">
-                <span className="gt-badge">{selected.kind}</span>
-                <h3>{selected.name}</h3>
-                <code>{selected.file}:{selected.line}{selected.end ? `–${selected.end}` : ''}</code>
-              </div>
-              {selected.docstring && <p className="doc">{selected.docstring}</p>}
-              {selected.type === 'agent' && selected.tools.length > 0 && (
-                <div className="cg-sec"><div className="h">Tools it can use</div><div className="gt-chips">{selected.tools.map((t) => <span className="gt-chip" key={t}>{t}</span>)}</div></div>
-              )}
-              <button type="button" className="gt-btn-lime sm" style={{ width: '100%', justifyContent: 'center', marginBottom: '14px' }} onClick={() => focusOn(selected.id)}>Center the graph here</button>
-
-              <div className="cg-sec">
-                <div className="h">Called by <b>{callers.length}</b></div>
-                {callers.length === 0 && <div className="none">Nothing in the repo calls this directly.</div>}
-                {callers.map((c) => <button type="button" key={c.id} className="cg-link" onClick={() => focusOn(c.id)}>{clip(c.name, 34)}<span>{base(c.file)}</span></button>)}
-              </div>
-              <div className="cg-sec">
-                <div className="h">Calls <b>{callees.length}</b></div>
-                {callees.length === 0 && <div className="none">No direct calls to other repo functions.</div>}
-                {callees.map((e) => {
-                  const n = ix.nodes.get(e.to);
-                  return <button type="button" key={e.to} className="cg-link" onClick={() => focusOn(e.to)}>{clip(n.name, 30)}<span>{e.lines.length ? `line ${e.lines[0]}` : base(n.file)}</span></button>;
-                })}
-              </div>
-              {externals.length > 0 && (
-                <div className="cg-sec">
-                  <div className="h">External calls <b>{externals.length}</b></div>
-                  <div className="gt-chips">{externals.slice(0, 12).map(([name, n]) => <span className="gt-chip" key={name}>{name}{n > 1 ? ` ×${n}` : ''}</span>)}</div>
-                </div>
-              )}
-              {unresolved.length > 0 && (
-                <div className="cg-sec">
-                  <div className="h">Could not be resolved <b>{unresolved.length}</b></div>
-                  {unresolved.slice(0, 6).map((u, i) => (
-                    <div className="cg-unres" key={i}><code>{u.call}</code><span>line {u.line} · {u.reason}</span></div>
-                  ))}
-                  {unresolved.length > 6 && <div className="none">+{unresolved.length - 6} more</div>}
-                </div>
-              )}
-            </>
-          )}
-        </aside>
       </div>
     </div>
   );

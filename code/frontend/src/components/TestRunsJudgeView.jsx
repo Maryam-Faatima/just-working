@@ -15,7 +15,8 @@ const asText = (v) => {
   return JSON.stringify(v);
 };
 
-export function TestRunsJudgeView({ currentAgent, rubricData }) {
+// mode: 'test' shows what was run, 'judge' shows the scores, nothing shows both (the old combined screen).
+export function TestRunsJudgeView({ currentAgent, rubricData, mode }) {
   const [testSpecs, setTestSpecs] = useState([]);
   const [traces, setTraces] = useState([]);
   const [selectedTraceId, setSelectedTraceId] = useState(null);
@@ -127,6 +128,8 @@ export function TestRunsJudgeView({ currentAgent, rubricData }) {
     }
   };
 
+  const testOnly = mode === 'test';
+  const tab = testOnly ? 'spec' : activeTab;
   const overall = judgeData?.overall_quality;
   const ruleScores = judgeData?.rule_scores || [];
 
@@ -146,19 +149,21 @@ export function TestRunsJudgeView({ currentAgent, rubricData }) {
     <div className="cg animate-fade-in">
       <div className="cg-head">
         <div>
-          <div className="gt-eyebrow"><i /> Live testing and evaluation</div>
-          <h1>How your agent behaved</h1>
-          <p>Pick a recorded conversation, read what happened, then let the judge score it against your rules.</p>
+          <div className="gt-eyebrow"><i /> {testOnly ? 'Simulated users' : 'Live testing and evaluation'}</div>
+          <h1>{testOnly ? 'What we tested' : mode === 'judge' ? 'How the judge scored it' : 'How your agent behaved'}</h1>
+          <p>{testOnly ? 'Each scenario is a simulated user talking to your agent. Read the conversations and the goal behind each one. Scoring comes in the next stage.' : 'Pick a recorded conversation, read what happened, then let the judge score it against your rules.'}</p>
         </div>
-        <button type="button" className="gt-btn-lime" onClick={() => handleRunEvaluation(true)} disabled={isEvaluating || !selectedTrace}>
-          {isEvaluating ? 'Judging this conversation…' : 'Score this conversation ⚡'}
-        </button>
+        {!testOnly && (
+          <button type="button" className="gt-btn-lime" onClick={() => handleRunEvaluation(true)} disabled={isEvaluating || !selectedTrace}>
+            {isEvaluating ? 'Judging this conversation…' : 'Score this conversation ⚡'}
+          </button>
+        )}
       </div>
 
       {evalError && <div className="gt-fail-box"><b>Evaluation notice:</b> {evalError}</div>}
 
       <div className="tj-kpis">
-        <div className="gt-glass tj-score">
+        {!testOnly && <div className="gt-glass tj-score">
           <svg viewBox="0 0 120 120" width="112" height="112" role="img" aria-label="Judge score">
             <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(var(--gt-lc),0.16)" strokeWidth="10" />
             <circle cx="60" cy="60" r={R} fill="none" style={{ stroke: overall ? vOf(overall.verdict).color : 'rgba(var(--gt-lc),0.3)' }} strokeWidth="10" strokeLinecap="round"
@@ -171,14 +176,14 @@ export function TestRunsJudgeView({ currentAgent, rubricData }) {
             <div className="tj-v" style={{ color: overall ? vOf(overall.verdict).color : undefined }}>{overall ? vOf(overall.verdict).label : 'Not scored yet'}</div>
             <div className="tj-sub">{overall ? 'Overall conversation quality' : 'Press “Score this conversation”'}</div>
           </div>
-        </div>
+        </div>}
         <div className="gt-glass tj-kpi"><div className="tj-k">Recorded conversations</div><div className="tj-n">{traces.length}</div></div>
         <div className="gt-glass tj-kpi"><div className="tj-k">Test scenarios</div><div className="tj-n">{testSpecs.length}</div></div>
-        <div className="gt-glass tj-kpi">
+        {!testOnly && <div className="gt-glass tj-kpi">
           <div className="tj-k">Rules passed</div>
           <div className="tj-n">{checksData.length ? passedChecks : '—'}<span>{checksData.length ? ` / ${checksData.length}` : ''}</span></div>
           {checksData.length > 0 && <div className="ev-split" style={{ marginTop: '10px', height: '8px' }}><i style={{ width: `${(passedChecks / checksData.length) * 100}%`, background: 'var(--gt-ok)' }} /></div>}
-        </div>
+        </div>}
       </div>
 
       <div className="tj-layout">
@@ -257,12 +262,12 @@ export function TestRunsJudgeView({ currentAgent, rubricData }) {
 
           <div className="gt-glass tj-box">
             <div className="cg-tabs" style={{ marginBottom: '16px' }}>
-              <button type="button" className={activeTab === 'judge' ? 'on' : ''} onClick={() => setActiveTab('judge')}>Judge’s grades</button>
-              <button type="button" className={activeTab === 'checks' ? 'on' : ''} onClick={() => setActiveTab('checks')}>Automatic checks {checksData.length}</button>
-              {selectedSpec && <button type="button" className={activeTab === 'spec' ? 'on' : ''} onClick={() => setActiveTab('spec')}>Test scenario</button>}
+              {!testOnly && <button type="button" className={activeTab === 'judge' ? 'on' : ''} onClick={() => setActiveTab('judge')}>Judge’s grades</button>}
+              {!testOnly && <button type="button" className={activeTab === 'checks' ? 'on' : ''} onClick={() => setActiveTab('checks')}>Automatic checks {checksData.length}</button>}
+              {selectedSpec && <button type="button" className={tab === 'spec' ? 'on' : ''} onClick={() => setActiveTab('spec')}>Test scenario</button>}
             </div>
 
-            {activeTab === 'judge' && (
+            {tab === 'judge' && (
               <>
                 {!judgeData && (
                   <div className="tj-empty big"><b>This conversation has not been scored yet</b><span>Press “Score this conversation” to get a 1 to 5 grade and the reasoning for every rule.</span></div>
@@ -293,7 +298,7 @@ export function TestRunsJudgeView({ currentAgent, rubricData }) {
               </>
             )}
 
-            {activeTab === 'checks' && (
+            {tab === 'checks' && (
               <div className="tj-stack">
                 {checksData.length === 0 && <div className="tj-empty big"><b>No automatic checks yet</b><span>They run together with the judge when you score a conversation.</span></div>}
                 {checksData.map((chk, idx) => {
@@ -312,7 +317,7 @@ export function TestRunsJudgeView({ currentAgent, rubricData }) {
               </div>
             )}
 
-            {activeTab === 'spec' && selectedSpec && (
+            {tab === 'spec' && selectedSpec && (
               <div className="tj-spec">
                 <div><span>Test</span><code>{selectedSpec.test_id}</code></div>
                 <div><span>Rule being tested</span>{selectedSpec.target_constraint || 'None'}</div>

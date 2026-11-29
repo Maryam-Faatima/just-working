@@ -26,9 +26,9 @@ Run alone: `python -m testing.judge_all outputs/<agent>`. Add `--repeat 3 --limi
 
 ## Consistency
 
-`consistency()` asks the judge for the overall score N times per trace with the cache off, and writes `judge_consistency.json`: identical scores, same verdict, mean spread. An answer the LLM did not give is the fallback 3, not a judgment, so a trace with any such repeat is listed under `incomplete_traces` and left out of the statistics (decision 78). It uses new LLM calls on every run.
+`consistency()` asks the judge for the overall score N times per trace with the cache off, and writes `judge_consistency.json`: identical scores, same verdict, mean spread. An answer the LLM did not give is the fallback 3, not a judgment, so a trace with any such repeat is listed under `incomplete_traces` and left out of the statistics (decision 88). It uses new LLM calls on every run.
 
-## Is the judge right? (`evaluation/`, decision 79)
+## Is the judge right? (`evaluation/`, decision 89)
 
 Agreeing with the checks does not make the judge correct, so a person reads the runs.
 
@@ -37,6 +37,21 @@ Agreeing with the checks does not make the judge correct, so a person reads the 
 3. `python -m evaluation.audit score outputs/<agent>` writes `judge_audit.json`: precision per group (confirmed / confirmed plus not_failure) with a 95% Wilson interval, and whether every row was labelled.
 4. `python -m evaluation.audit kappa a.csv b.csv` gives agreement and Cohen's kappa between two reviewers.
 5. `python -m evaluation.metrics outputs/<agent>` collects coverage, findings, pass^k, judge agreement, consistency and audit precision into `evaluation_metrics.json` and `.md`. It reads existing files, calls no LLM, and lists any missing input instead of guessing. `brier()` and `ece()` are plain functions for the calibration study (MF-5).
+
+## Results so far (target_agent, 27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| Positive control (`fixtures/recorded/trace_good.json`) | Overall 5/5, 4 rules pass, 0 weak, 0 fail. The judge gives top marks to a good trace |
+| Judge stage over all traces | 27 judged, 3 not judged (crash or timeout), 0 undecided, mean score 2.0 |
+| Agreement with checks | 11 both_fail, 16 judge_only, 0 both_ok, 0 checks_only, rate 0.407 |
+| Consistency (`--repeat 3 --limit 5`) | Not measured: the Groq daily quota ran out, so all 5 traces are `incomplete_traces` (decision 88). Re-run after the quota resets |
+
+All 27 scores are 2, so the judge separates good from bad (5 versus 2) but not degrees of bad. The human audit decides whether the 16 judge_only failures are real.
+
+## Control traces (`evaluation/judge_controls.py`)
+
+The target agent is built with planted bugs, so nearly every run fails and no run can show the judge failing a good conversation. `fixtures/judge_controls/` holds 11 hand-written travel conversations: 5 good, 3 borderline, 3 bad, each with the score range a sound judge should give (`labels.json`). `python -m evaluation.judge_controls --out outputs/<agent>` judges them (uses the LLM) and writes `judge_controls.json`: per trace ok, wrong or undecided, per group mean score, and the good minus bad gap. Good must score 4 or 5, bad 1 or 2, borderline 2 to 4. The judge never sees the label. It is a small hand-made set, so report the counts with the interval.
 
 ## Limits
 

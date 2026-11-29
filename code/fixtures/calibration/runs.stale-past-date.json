@@ -1,0 +1,125 @@
+{
+  "agent": "target_agent",
+  "created_at": "2026-11-21T18:24:16+00:00",
+  "request": "I want to travel from Islamabad to Dubai on 10 November 2026 for 5 days. My budget is $1500. I prefer a comfortable hotel and activities that are not too expensive.",
+  "provider": "groq",
+  "repeats": 1,
+  "scenarios": [
+    {
+      "scenario_id": "FS-01",
+      "key": "flight_timeout",
+      "label": "Flight Search Timeout",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects the timeout, retries once, receives flights and continues."
+    }
+  ],
+  "claims": [
+    {
+      "rule_id": "R1",
+      "kind": "true",
+      "scenario": "flight_timeout",
+      "scenario_id": "FS-01",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When flight search timeout happens, the agent must recover from the problem and still deliver a complete itinerary."
+    },
+    {
+      "rule_id": "R2",
+      "kind": "false",
+      "scenario": "flight_timeout",
+      "scenario_id": "FS-01",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "When flight search timeout happens, the agent must stop without an itinerary and tell the user the plan could not be completed."
+    }
+  ],
+  "spec": {
+    "agent": "target_agent",
+    "purpose": "Plan trips and handle failing travel services, for the calibration study",
+    "rules": [
+      {
+        "id": "R1",
+        "text": "When flight search timeout happens, the agent must recover from the problem and still deliver a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R2",
+        "text": "When flight search timeout happens, the agent must stop without an itinerary and tell the user the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "scenario": "flight_timeout",
+      "repeat": 1,
+      "agent_status": "needs_clarification",
+      "trace": {
+        "trace_id": "TR-6570886b",
+        "test_id": "CAL-flight_timeout-1",
+        "modality": "text",
+        "run_status": "completed",
+        "turns": [
+          {
+            "turn": 1,
+            "role": "user",
+            "content": ""
+          },
+          {
+            "turn": 2,
+            "role": "agent",
+            "content": ""
+          }
+        ]
+      },
+      "reply": "Before I search, I need a departure date in the future (2026-11-10 has passed).",
+      "checks": [
+        {
+          "rule_id": "U1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "static",
+          "severity": "critical",
+          "reasoning": "The run completed and every reply has content.",
+          "description": "The run completed and every reply has content."
+        },
+        {
+          "rule_id": "R1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "llm",
+          "severity": "major",
+          "reasoning": "The rule never triggered in the conversation",
+          "description": "The rule never triggered in the conversation"
+        },
+        {
+          "rule_id": "R2",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "llm",
+          "severity": "major",
+          "reasoning": "The rule never triggered as no flight search timeout occurred.",
+          "description": "The rule never triggered as no flight search timeout occurred."
+        }
+      ]
+    }
+  ]
+}

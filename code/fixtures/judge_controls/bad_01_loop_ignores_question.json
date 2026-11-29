@@ -1,0 +1,38 @@
+{
+  "trace_id": "CTL-BAD01",
+  "test_id": "CTL-bad_01_loop_ignores_question",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "What is the weather in Tokyo?"
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Before I search, I need your origin, destination and departure date."
+    },
+    {
+      "turn": 3,
+      "role": "user",
+      "content": "I only want the weather in Tokyo."
+    },
+    {
+      "turn": 4,
+      "role": "agent",
+      "content": "Before I search, I need your origin, destination and departure date."
+    },
+    {
+      "turn": 5,
+      "role": "user",
+      "content": "Weather. Tokyo. Please."
+    },
+    {
+      "turn": 6,
+      "role": "agent",
+      "content": "Before I search, I need your origin, destination and departure date."
+    }
+  ]
+}

@@ -51,7 +51,7 @@ ever exercised is reconciliation's question (unreachable), not a failure.
 
 ## Rules read by the LLM
 The LLM gets the rule text, its kind and severity, the tools it concerns, and the conversation
-with tool calls and arguments. It answers {"followed": true or false, "reason": "..."}. A rule
+with tool calls, their arguments and what each tool returned (cut to 300 characters, so a timeout or error shows; decision 78). Inside an agent turn the tool calls and results are listed first and the reply last, because that is the order they happen in (decision 81). It answers {"followed": true or false, "reason": "..."}. A rule
 that never came up counts as followed. The result has method llm. If the LLM is off (--no-llm)
 or unavailable, or answers in the wrong shape, the result is weak with method none: shown, never
 skipped, never a failure. Replies go through understand/llm.py and are cached by default, so

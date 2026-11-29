@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Logo } from './components/Logo';
 import { Header } from './components/Header';
-import { HeroScene } from './components/HeroScene';
+import { LandingPage } from './components/LandingPage';
 import { PipelineSummaryView } from './components/PipelineSummaryView';
 import { Phase0RubricView } from './components/Phase0RubricView';
 import { ScanToolsView } from './components/ScanToolsView';
@@ -120,13 +120,22 @@ function App() {
     }
   }, []);
 
+  // The developer gave no way to start the agent and none was found: add it to the saved answers and run again.
+  const handleAddEntryPoint = async (entryPoint) => {
+    const saved = (await fetchAgentSpec(run.agent)) || {};
+    const isUrl = /^https?:\/\//i.test(entryPoint);
+    const was = saved.run_config?.interface;
+    const spec = { ...saved, run_config: { ...(saved.run_config || {}), entry_point: entryPoint, interface: isUrl ? 'http' : (!was || was === 'http' ? 'python_module' : was) } };
+    await handleStartRun({ source: run.source, name: run.agent, useLlm: run.useLlm, spec });
+  };
+
   const handleStartRun = async (runConfig) => {
     try {
       const res = await triggerPipelineRun(runConfig);
       const targetAgent = res.agent;
       const startedAt = Date.now();
       setCurrentAgent(targetAgent);
-      setRun({ agent: targetAgent, source: runConfig.source, startedAt, status: 'running', detail: 'Starting the run...', stages: [], error: null });
+      setRun({ agent: targetAgent, source: runConfig.source, useLlm: runConfig.useLlm, startedAt, status: 'running', detail: 'Starting the run...', stages: [], error: null });
       setCurrentView('running');
 
       // Poll the backend; every poll carries the per-stage status the run screen shows.
@@ -195,7 +204,7 @@ function App() {
       {/* Main Body */}
       <main style={{ flex: 1, paddingTop: '28px' }}>
         {/* VIEW 1: LANDING HERO (3D pipeline scene) */}
-        {currentView === 'landing' && <HeroScene onStart={() => setCurrentView('questionnaire')} />}
+        {currentView === 'landing' && <LandingPage onStart={() => setCurrentView('questionnaire')} />}
 
         {isLoading && (
           <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--ink-muted)', fontStyle: 'italic' }}>
@@ -206,7 +215,9 @@ function App() {
         {/* VIEW 1b: LIVE RUN, STAGE BY STAGE */}
         {currentView === 'running' && run && (
           <RunView
+            key={run.startedAt}
             run={run}
+            onAddEntryPoint={handleAddEntryPoint}
             onOpenAnalysis={handleOpenAnalysis}
             onBackToQuestionnaire={() => setCurrentView('questionnaire')}
           />

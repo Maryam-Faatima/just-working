@@ -11,7 +11,7 @@ change, and later phases (judge, test generator) reuse the same wrapper.
 ## llm.py
 - Providers are tried in order: Gemini, then Groq (decision 3). The first that answers wins.
 - A dropped connection, reset or timeout is retried once, then reported as an LLMError so the next provider is tried (or the check scores weak) instead of crashing the stage.
-- Keys come from environment variables GEMINI_API_KEY and GROQ_API_KEY. For local work they
+- Keys come from environment variables GEMINI_API_KEY and GROQ_API_KEY, plus optional spare keys in GEMINI_API_KEYS and GROQ_API_KEYS. Each variable may hold several keys separated by commas. A key the provider refuses (HTTP 400, 401, 403 or 429) is paused (one minute after a 429, five minutes otherwise) and the next key is tried; paused keys are still tried last before a call gives up; the next provider is used only when every key of this one was refused. Other errors, such as 500, do not rotate (decision 71). Keys are never written to messages. For local work they
   are read from a .env file in the project root (copy .env.example). Variables that are
   already set are not overridden, so CI and real environments win over the file.
 - Models default to gemini-3.5-flash and openai/gpt-oss-120b. Override with GEMINI_MODEL

@@ -98,6 +98,17 @@ class JudgeRequest(BaseModel):
     use_llm: bool = True
 
 
+# Local only: lets agents that insist on OpenAI run on the Groq keys (scripts/llm_shim.py, docs/agent_interface.md).
+# Off unless GREATTEST_LOCAL_SHIM=1 is in your .env, because it would hand out your keys on a public server.
+if os.environ.get("GREATTEST_LOCAL_SHIM") == "1":
+    try:
+        from scripts.llm_shim import app as _shim_app
+
+        app.mount("/shim", _shim_app)
+    except ImportError:
+        logging.getLogger(__name__).warning("GREATTEST_LOCAL_SHIM is set but scripts/llm_shim.py was not found")
+
+
 @app.get("/api/health")
 def health_check():
     return {

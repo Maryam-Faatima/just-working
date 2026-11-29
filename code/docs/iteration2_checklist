@@ -7,7 +7,7 @@ Task IDs match the GitHub issue titles. Tick a box only when merged to develop w
 
 ## A. Carry-forward from mid-eval (do first)
 - [ ] Paste supervisor and co-supervisor mid-eval feedback into the action register (SH-4, MF)
-- [ ] Co-supervisor: confidence rates must have evidence, answered by MF-5
+- [X] Co-supervisor: confidence rates must have evidence, answered by MF-5
 - [ ] Cached V0 output saved as demo fallback (MF-8)
 - [X] Recorded-good trace saved as demo fallback (EH-7)
 - [X] CI step that runs the 2 skipped real-agent adapter tests (EH-8)
@@ -28,7 +28,7 @@ Task IDs match the GitHub issue titles. Tick a box only when merged to develop w
 - [ ] MF-4 Live Flip Demo: a generated test moves a constraint to contradicted on the real target agent (17 Nov)
 - [ ] MF-7 Release Pipeline: CD runs only if CI passes, Docker image builds and runs pipeline, tag v0.2-final (19 Nov)
 - [ ] MF-6 Phase 1 Gold-Standard Mini Eval on 3 agents with a real LLM key: resolved-call share, tool recall, rejection rate (24 Nov)
-- [ ] MF-5 Confidence Calibration Study: 14 failure scenarios x N repeats, calibration curve, Brier or ECE, sensitivity of CONFIRM, CONTRADICT, UNREACHABLE rates, chosen rates justified in decisions.md (25 Nov)
+- [X] MF-5 Confidence Calibration Study: 14 failure scenarios x N repeats, calibration curve, Brier or ECE, sensitivity of CONFIRM, CONTRADICT, UNREACHABLE rates, chosen rates justified in decisions.md (25 Nov)
 - [ ] MF-9 Traceability and Setup Chapters, fresh-machine setup tested (27 Nov)
 
 ## D. Eman (EH)

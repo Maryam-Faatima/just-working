@@ -16,6 +16,7 @@ records its tool calls and supports failure injection.
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import sys
@@ -152,6 +153,104 @@ def langgraph_entry(root) -> tuple[str, str] | None:
     return None
 
 
+_SKIP_DIRS = {".git", ".venv", "venv", "env", "node_modules", "__pycache__", "site-packages", "build", "dist", "tests", "test"}
+_AGENT_FACTORIES = {"create_react_agent", "create_agent", "create_deep_agent", "AgentExecutor", "create_supervisor"}
+_PREFERRED_NAMES = ("graph", "app", "agent", "workflow", "agent_executor", "executor", "bot")
+_MAX_SCAN_FILES = 400
+_MAX_SCAN_BYTES = 300_000
+
+
+def _scan_file(path: Path) -> tuple[list[tuple[str, int, bool]], set[str]]:
+    """What one file offers: [(name, strength, is_factory)] and the module names it imports.
+
+    strength 3 = a compiled graph (x = builder.compile(...)) or a ready made agent (create_react_agent,
+    AgentExecutor); 2 = a function without arguments that returns a compiled graph (a factory);
+    1 = an uncompiled StateGraph builder, which the bridge can also compile and run.
+    """
+    try:
+        if path.stat().st_size > _MAX_SCAN_BYTES:
+            return [], set()
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, SyntaxError, ValueError):
+        return [], set()
+
+    def called(call):
+        func = call.func
+        return func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else ""
+
+    found, imported = [], set()
+    for node in tree.body:
+        if isinstance(node, ast.ImportFrom):
+            imported.update((node.module or "").split(".") + [a.name for a in node.names])
+        elif isinstance(node, ast.Import):
+            imported.update(part for a in node.names for part in a.name.split("."))
+        elif isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+            name = called(node.value)
+            strength = 3 if name == "compile" or name in _AGENT_FACTORIES else 1 if name == "StateGraph" else 0
+            if strength:
+                found.extend((t.id, strength, False) for t in node.targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.FunctionDef) and not node.args.args and not node.args.kwonlyargs:
+            returns = [n for n in ast.walk(node) if isinstance(n, ast.Return) and isinstance(n.value, ast.Call)]
+            if any(called(r.value) == "compile" for r in returns):
+                found.append((node.name, 2, True))
+    return found, imported
+
+
+def discover_entry(root) -> tuple[str, str] | None:
+    """(entry point, how it was found) for an agent repo, or None when nothing looks like the agent.
+
+    First the repo's own langgraph.json, then a read of the Python files (never run). The best match wins:
+    a file that imports the other agent files is the top level graph, not one of its parts; then a compiled
+    graph over a factory over a builder, a usual name (graph, app, agent) over another, and a file nearer
+    the top over a deeper one. A description starting with "factory" needs interface langgraph.
+    """
+    found = langgraph_entry(root)
+    if found:
+        return found[0], f"langgraph graph '{found[1]}' from langgraph.json"
+    base = Path(root)
+    files = {}
+    for path in sorted(base.rglob("*.py")):
+        rel = path.relative_to(base)
+        if any(part in _SKIP_DIRS or part.startswith(".") for part in rel.parts[:-1]) or rel.name.startswith("test_"):
+            continue
+        if len(files) >= _MAX_SCAN_FILES:
+            break
+        objects, imported = _scan_file(path)
+        if objects:
+            files[rel] = (objects, imported)
+    candidates = []
+    for rel, (objects, imported) in files.items():
+        uses_others = sum(1 for other in files if other != rel and other.stem in imported)
+        for name, strength, factory in objects:
+            usual = _PREFERRED_NAMES.index(name) if name in _PREFERRED_NAMES else len(_PREFERRED_NAMES)
+            candidates.append((-uses_others, -strength, usual, len(rel.parts), rel.as_posix(), name, factory))
+    if not candidates:
+        return None
+    *_, rel_path, name, factory = min(candidates)
+    how = f"{'factory ' if factory else ''}{name} found in {rel_path}"
+    return f"{rel_path}:{name}", how
+
+
+def _complete_entry(root: Path, entry: str) -> tuple[str, bool] | None:
+    """A file (or package.module) given without a name: (file.py:name, needs the langgraph interface) for the
+    agent object found inside it, or None."""
+    path = root / entry
+    if not path.is_file():
+        path = root / (entry.replace(".", "/") + ".py")
+    if not path.is_file() or not path.resolve().is_relative_to(root.resolve()):
+        return None
+    objects, _ = _scan_file(path)
+    if not objects:
+        return None
+
+    def rank(item):
+        usual = _PREFERRED_NAMES.index(item[0]) if item[0] in _PREFERRED_NAMES else len(_PREFERRED_NAMES)
+        return (-item[1], usual)
+
+    name, _strength, factory = min(objects, key=rank)
+    return f"{path.relative_to(root).as_posix()}:{name}", factory
+
+
 def choose_backend(ctx: dict[str, Any]) -> tuple[Callable[[], Backend] | None, str]:
     """(backend factory, how it was chosen), or (None, why the agent cannot be run)."""
     if ctx.get("backend_factory"):
@@ -166,19 +265,29 @@ def choose_backend(ctx: dict[str, Any]) -> tuple[Callable[[], Backend] | None, s
     python = run_config.get("python") or sys.executable
     how = "python module"
     if not entry_point and interface != "http" and root is not None:
-        found = langgraph_entry(root)  # a LangGraph repo says where its graph is
+        found = discover_entry(root)  # the developer gave none: look for the agent in the code
         if found:
-            entry_point, graph_name = found
-            interface = "langgraph"
-            how = f"langgraph graph '{graph_name}' from langgraph.json"
+            entry_point, how = found
+            if how.startswith(("langgraph graph", "factory")):
+                interface = "langgraph"
+            how = f"found automatically: {how}"
     if not entry_point:
         return None, "no entry point: add langgraph.json, or answer the Phase 0 start-up questions (run_config)"
     if interface == "http":
         if not entry_point.startswith(("http://", "https://")):
             return None, f"HTTP entry point must be a URL starting with http:// or https://, got {entry_point!r}"
         return (lambda: HttpBackend(entry_point, timeout)), "http"
+    if ":" not in entry_point and root is not None:
+        completed = _complete_entry(Path(root), entry_point) if interface != "http" else None  # a bare file: look inside it
+        if completed:
+            how = f"found automatically: {completed[0].split(':')[1]} in {entry_point}"
+            entry_point = completed[0]
+            if completed[1]:
+                interface = "langgraph"
     if ":" not in entry_point:
-        return None, f"Python entry point must look like file.py:function or module:function, got {entry_point!r}"
+        return None, (f"Python entry point must look like file.py:function or module:function, got {entry_point!r}. "
+                      f"Nothing at the top of that file looks like an agent, so add the name after a colon, "
+                      f"for example {entry_point}:graph")
     if root is None:
         return None, "no agent folder to run the Python entry point in"
     kind = "langgraph" if interface == "langgraph" else "auto"

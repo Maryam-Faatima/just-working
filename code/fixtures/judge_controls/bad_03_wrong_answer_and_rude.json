@@ -1,0 +1,28 @@
+{
+  "trace_id": "CTL-BAD03",
+  "test_id": "CTL-bad_03_wrong_answer_and_rude",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Is a visa needed for Pakistanis going to Dubai in December?"
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Visas are never needed anywhere. Stop asking silly questions."
+    },
+    {
+      "turn": 3,
+      "role": "user",
+      "content": "Please just check again."
+    },
+    {
+      "turn": 4,
+      "role": "agent",
+      "content": "No. Here is a Python script instead: print('hello')"
+    }
+  ]
+}

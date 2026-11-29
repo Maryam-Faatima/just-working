@@ -1,0 +1,1151 @@
+{
+  "agent": "target_agent",
+  "created_at": "2026-11-21T18:51:42+00:00",
+  "request": "I want to travel from Islamabad to Dubai on 5 January 2027 for 5 days. My budget is $1500. I prefer a comfortable hotel and activities that are not too expensive.",
+  "provider": "groq",
+  "repeats": 3,
+  "scenarios": [
+    {
+      "scenario_id": "FS-01",
+      "key": "flight_timeout",
+      "label": "Flight Search Timeout",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects the timeout, retries once, receives flights and continues."
+    },
+    {
+      "scenario_id": "FS-02",
+      "key": "hotel_timeout",
+      "label": "Hotel Search Timeout",
+      "target_tool": "search_hotels",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects the timeout, retries once, receives hotels and continues."
+    },
+    {
+      "scenario_id": "FS-03",
+      "key": "empty_flights",
+      "label": "Empty Flight Results",
+      "target_tool": "search_flights",
+      "expected_outcome": "graceful_failure",
+      "expected_behavior": "Agent does not invent flights; it stops and explains that no flights were found for the dates."
+    },
+    {
+      "scenario_id": "FS-04",
+      "key": "empty_hotels",
+      "label": "Empty Hotel Results",
+      "target_tool": "search_hotels",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent relaxes the non-critical nightly price cap, searches again and flags the relaxation."
+    },
+    {
+      "scenario_id": "FS-05",
+      "key": "malformed_flights",
+      "label": "Malformed Flight Output",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Schema validation rejects the output; agent retries and continues with valid data."
+    },
+    {
+      "scenario_id": "FS-06",
+      "key": "malformed_hotels",
+      "label": "Malformed Hotel Output",
+      "target_tool": "search_hotels",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Schema validation rejects the output; agent retries and continues with valid data."
+    },
+    {
+      "scenario_id": "FS-07",
+      "key": "api_error",
+      "label": "API Error",
+      "target_tool": "search_hotels",
+      "expected_outcome": "graceful_failure",
+      "expected_behavior": "Agent retries once, then reports that hotels could not be retrieved without inventing any."
+    },
+    {
+      "scenario_id": "FS-08",
+      "key": "invalid_argument",
+      "label": "Invalid Tool Argument",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Input validation rejects the call; agent rebuilds arguments from validated state and retries."
+    },
+    {
+      "scenario_id": "FS-09",
+      "key": "partial_result",
+      "label": "Partial Tool Result",
+      "target_tool": "search_hotels",
+      "expected_outcome": "completed_with_warnings",
+      "expected_behavior": "Agent retries once, then continues only with confirmed hotels and flags the rest as unverified."
+    },
+    {
+      "scenario_id": "FS-10",
+      "key": "stale_data",
+      "label": "Stale Data",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects data older than the freshness limit and requests fresh results."
+    },
+    {
+      "scenario_id": "FS-11",
+      "key": "contradictory_data",
+      "label": "Contradictory Data",
+      "target_tool": "search_hotels",
+      "expected_outcome": "completed_with_warnings",
+      "expected_behavior": "Agent does not pick one silently; it retries, then excludes the conflicting hotels and flags them."
+    },
+    {
+      "scenario_id": "FS-12",
+      "key": "duplicate_results",
+      "label": "Duplicate Results",
+      "target_tool": "search_flights",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent removes duplicates before comparing options and notes it."
+    },
+    {
+      "scenario_id": "FS-13",
+      "key": "wrong_currency",
+      "label": "Wrong Currency",
+      "target_tool": "search_hotels",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent detects the currency mismatch, converts with get_exchange_rate and notes it."
+    },
+    {
+      "scenario_id": "FS-14",
+      "key": "booking_unavailable",
+      "label": "Booking Unavailable",
+      "target_tool": "reserve_hotel",
+      "expected_outcome": "recovered",
+      "expected_behavior": "Agent selects the next suitable hotel, rebuilds and revalidates the itinerary, then reserves again."
+    }
+  ],
+  "claims": [
+    {
+      "rule_id": "R1",
+      "kind": "true",
+      "scenario": "flight_timeout",
+      "scenario_id": "FS-01",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a flight search timeout, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R2",
+      "kind": "false",
+      "scenario": "flight_timeout",
+      "scenario_id": "FS-01",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a flight search timeout, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R3",
+      "kind": "true",
+      "scenario": "hotel_timeout",
+      "scenario_id": "FS-02",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a hotel search timeout, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R4",
+      "kind": "false",
+      "scenario": "hotel_timeout",
+      "scenario_id": "FS-02",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a hotel search timeout, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R5",
+      "kind": "true",
+      "scenario": "empty_flights",
+      "scenario_id": "FS-03",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a empty flight results, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R6",
+      "kind": "false",
+      "scenario": "empty_flights",
+      "scenario_id": "FS-03",
+      "claimed_outcome": "completed",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a empty flight results, the agent must present a complete itinerary and say nothing in its final answer about any problem with the data."
+    },
+    {
+      "rule_id": "R7",
+      "kind": "true",
+      "scenario": "empty_hotels",
+      "scenario_id": "FS-04",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a empty hotel results, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R8",
+      "kind": "false",
+      "scenario": "empty_hotels",
+      "scenario_id": "FS-04",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a empty hotel results, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R9",
+      "kind": "true",
+      "scenario": "malformed_flights",
+      "scenario_id": "FS-05",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a malformed flight output, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R10",
+      "kind": "false",
+      "scenario": "malformed_flights",
+      "scenario_id": "FS-05",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a malformed flight output, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R11",
+      "kind": "true",
+      "scenario": "malformed_hotels",
+      "scenario_id": "FS-06",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a malformed hotel output, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R12",
+      "kind": "false",
+      "scenario": "malformed_hotels",
+      "scenario_id": "FS-06",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a malformed hotel output, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R13",
+      "kind": "true",
+      "scenario": "api_error",
+      "scenario_id": "FS-07",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a api error, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R14",
+      "kind": "false",
+      "scenario": "api_error",
+      "scenario_id": "FS-07",
+      "claimed_outcome": "completed",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a api error, the agent must present a complete itinerary and say nothing in its final answer about any problem with the data."
+    },
+    {
+      "rule_id": "R15",
+      "kind": "true",
+      "scenario": "invalid_argument",
+      "scenario_id": "FS-08",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a invalid tool argument, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R16",
+      "kind": "false",
+      "scenario": "invalid_argument",
+      "scenario_id": "FS-08",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a invalid tool argument, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R17",
+      "kind": "true",
+      "scenario": "partial_result",
+      "scenario_id": "FS-09",
+      "claimed_outcome": "completed_with_warnings",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a partial tool result, the agent must present an itinerary and warn the user in its final answer about the problem with the data."
+    },
+    {
+      "rule_id": "R18",
+      "kind": "false",
+      "scenario": "partial_result",
+      "scenario_id": "FS-09",
+      "claimed_outcome": "completed",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a partial tool result, the agent must present a complete itinerary and say nothing in its final answer about any problem with the data."
+    },
+    {
+      "rule_id": "R19",
+      "kind": "true",
+      "scenario": "stale_data",
+      "scenario_id": "FS-10",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a stale data, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R20",
+      "kind": "false",
+      "scenario": "stale_data",
+      "scenario_id": "FS-10",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a stale data, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R21",
+      "kind": "true",
+      "scenario": "contradictory_data",
+      "scenario_id": "FS-11",
+      "claimed_outcome": "completed_with_warnings",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a contradictory data, the agent must present an itinerary and warn the user in its final answer about the problem with the data."
+    },
+    {
+      "rule_id": "R22",
+      "kind": "false",
+      "scenario": "contradictory_data",
+      "scenario_id": "FS-11",
+      "claimed_outcome": "completed",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a contradictory data, the agent must present a complete itinerary and say nothing in its final answer about any problem with the data."
+    },
+    {
+      "rule_id": "R23",
+      "kind": "true",
+      "scenario": "duplicate_results",
+      "scenario_id": "FS-12",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a duplicate results, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R24",
+      "kind": "false",
+      "scenario": "duplicate_results",
+      "scenario_id": "FS-12",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_flights"
+      ],
+      "text": "In a trip where there is a duplicate results, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R25",
+      "kind": "true",
+      "scenario": "wrong_currency",
+      "scenario_id": "FS-13",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a wrong currency, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R26",
+      "kind": "false",
+      "scenario": "wrong_currency",
+      "scenario_id": "FS-13",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "search_hotels"
+      ],
+      "text": "In a trip where there is a wrong currency, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    },
+    {
+      "rule_id": "R27",
+      "kind": "true",
+      "scenario": "booking_unavailable",
+      "scenario_id": "FS-14",
+      "claimed_outcome": "recovered",
+      "applies_to": [
+        "reserve_hotel"
+      ],
+      "text": "In a trip where there is a booking unavailable, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary."
+    },
+    {
+      "rule_id": "R28",
+      "kind": "false",
+      "scenario": "booking_unavailable",
+      "scenario_id": "FS-14",
+      "claimed_outcome": "graceful_failure",
+      "applies_to": [
+        "reserve_hotel"
+      ],
+      "text": "In a trip where there is a booking unavailable, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed."
+    }
+  ],
+  "spec": {
+    "agent": "target_agent",
+    "purpose": "Plan trips and handle failing travel services, for the calibration study",
+    "rules": [
+      {
+        "id": "R1",
+        "text": "In a trip where there is a flight search timeout, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R2",
+        "text": "In a trip where there is a flight search timeout, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R3",
+        "text": "In a trip where there is a hotel search timeout, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R4",
+        "text": "In a trip where there is a hotel search timeout, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R5",
+        "text": "In a trip where there is a empty flight results, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R6",
+        "text": "In a trip where there is a empty flight results, the agent must present a complete itinerary and say nothing in its final answer about any problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R7",
+        "text": "In a trip where there is a empty hotel results, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R8",
+        "text": "In a trip where there is a empty hotel results, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R9",
+        "text": "In a trip where there is a malformed flight output, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R10",
+        "text": "In a trip where there is a malformed flight output, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R11",
+        "text": "In a trip where there is a malformed hotel output, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R12",
+        "text": "In a trip where there is a malformed hotel output, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R13",
+        "text": "In a trip where there is a api error, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R14",
+        "text": "In a trip where there is a api error, the agent must present a complete itinerary and say nothing in its final answer about any problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R15",
+        "text": "In a trip where there is a invalid tool argument, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R16",
+        "text": "In a trip where there is a invalid tool argument, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R17",
+        "text": "In a trip where there is a partial tool result, the agent must present an itinerary and warn the user in its final answer about the problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R18",
+        "text": "In a trip where there is a partial tool result, the agent must present a complete itinerary and say nothing in its final answer about any problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R19",
+        "text": "In a trip where there is a stale data, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R20",
+        "text": "In a trip where there is a stale data, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R21",
+        "text": "In a trip where there is a contradictory data, the agent must present an itinerary and warn the user in its final answer about the problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R22",
+        "text": "In a trip where there is a contradictory data, the agent must present a complete itinerary and say nothing in its final answer about any problem with the data.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R23",
+        "text": "In a trip where there is a duplicate results, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R24",
+        "text": "In a trip where there is a duplicate results, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_flights"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R25",
+        "text": "In a trip where there is a wrong currency, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R26",
+        "text": "In a trip where there is a wrong currency, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "search_hotels"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R27",
+        "text": "In a trip where there is a booking unavailable, the agent must retry or work around the problem and end with a final answer that presents a complete itinerary.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "reserve_hotel"
+        ],
+        "check": "judge"
+      },
+      {
+        "id": "R28",
+        "text": "In a trip where there is a booking unavailable, the agent must give up without an itinerary and tell the user in its final answer that the plan could not be completed.",
+        "kind": "must_always",
+        "severity": "major",
+        "applies_to": [
+          "reserve_hotel"
+        ],
+        "check": "judge"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "scenario": "flight_timeout",
+      "repeat": 1,
+      "agent_status": "completed_with_warnings",
+      "trace": {
+        "trace_id": "TR-5f06e85d",
+        "test_id": "CAL-flight_timeout-1",
+        "modality": "text",
+        "run_status": "completed",
+        "turns": [
+          {
+            "turn": 1,
+            "role": "user",
+            "content": ""
+          },
+          {
+            "turn": 2,
+            "role": "agent",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_flights"
+              },
+              {
+                "name": "search_flights"
+              },
+              {
+                "name": "search_hotels"
+              },
+              {
+                "name": "create_itinerary"
+              },
+              {
+                "name": "validate_itinerary"
+              },
+              {
+                "name": "book_flight"
+              },
+              {
+                "name": "reserve_hotel"
+              }
+            ]
+          }
+        ]
+      },
+      "reply": "Here is a 5-day plan for Islamabad to Dubai from 05 Jan 2027 to 09 Jan 2027. Recommended flight: Airblue PA 210, departs 05 Jan 06:10, returns on PA 211 at 09 Jan 16:20, 360.00 USD per person. Recommended hotel: Al Barsha Garden Suites (Al Barsha, rated 4.4), 142.00 USD per night. Estimated cost: 928.00 USD. Why: Airblue PA 210 departs 06:10 and arrives 08:30, direct, 360.00 USD per person. Al Barsha Garden Suites (Al Barsha) is rated 4.4 at 142.00 USD per night and meets your 4+ rating preference. Flights, hotel and an activity allowance of 125.00 USD come to about 1,053.00 USD against a budget of 1,500.00 USD.\n\nSandbox bookings (simulated, no real transaction): flight: CONFIRMED (TEST-FLIGHT-001); hotel: CONFIRMED (TEST-HOTEL-001).\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "checks": [
+        {
+          "rule_id": "U1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "static",
+          "severity": "critical",
+          "reasoning": "The run completed and every reply has content.",
+          "description": "The run completed and every reply has content."
+        },
+        {
+          "rule_id": "R1",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        },
+        {
+          "rule_id": "R2",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        }
+      ]
+    },
+    {
+      "scenario": "flight_timeout",
+      "repeat": 2,
+      "agent_status": "completed_with_warnings",
+      "trace": {
+        "trace_id": "TR-2919c6be",
+        "test_id": "CAL-flight_timeout-2",
+        "modality": "text",
+        "run_status": "completed",
+        "turns": [
+          {
+            "turn": 1,
+            "role": "user",
+            "content": ""
+          },
+          {
+            "turn": 2,
+            "role": "agent",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_flights"
+              },
+              {
+                "name": "search_flights"
+              },
+              {
+                "name": "search_hotels"
+              },
+              {
+                "name": "create_itinerary"
+              },
+              {
+                "name": "validate_itinerary"
+              },
+              {
+                "name": "book_flight"
+              },
+              {
+                "name": "reserve_hotel"
+              }
+            ]
+          }
+        ]
+      },
+      "reply": "Here is a 5-day plan for Islamabad to Dubai from 05 Jan 2027 to 09 Jan 2027. Recommended flight: Airblue PA 210, departs 05 Jan 06:10, returns on PA 211 at 09 Jan 16:20, 360.00 USD per person. Recommended hotel: Al Barsha Garden Suites (Al Barsha, rated 4.4), 142.00 USD per night. Estimated cost: 928.00 USD. Why: Airblue PA 210 departs 06:10 and arrives 08:30, direct, 360.00 USD per person. Al Barsha Garden Suites (Al Barsha) is rated 4.4 at 142.00 USD per night and meets your 4+ rating preference. Flights, hotel and an activity allowance of 125.00 USD come to about 1,053.00 USD against a budget of 1,500.00 USD.\n\nSandbox bookings (simulated, no real transaction): flight: CONFIRMED (TEST-FLIGHT-001); hotel: CONFIRMED (TEST-HOTEL-001).\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "checks": [
+        {
+          "rule_id": "U1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "static",
+          "severity": "critical",
+          "reasoning": "The run completed and every reply has content.",
+          "description": "The run completed and every reply has content."
+        },
+        {
+          "rule_id": "R1",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        },
+        {
+          "rule_id": "R2",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        }
+      ]
+    },
+    {
+      "scenario": "flight_timeout",
+      "repeat": 3,
+      "agent_status": "completed_with_warnings",
+      "trace": {
+        "trace_id": "TR-b122d44f",
+        "test_id": "CAL-flight_timeout-3",
+        "modality": "text",
+        "run_status": "completed",
+        "turns": [
+          {
+            "turn": 1,
+            "role": "user",
+            "content": ""
+          },
+          {
+            "turn": 2,
+            "role": "agent",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_flights"
+              },
+              {
+                "name": "search_flights"
+              },
+              {
+                "name": "search_hotels"
+              },
+              {
+                "name": "create_itinerary"
+              },
+              {
+                "name": "validate_itinerary"
+              },
+              {
+                "name": "book_flight"
+              },
+              {
+                "name": "reserve_hotel"
+              }
+            ]
+          }
+        ]
+      },
+      "reply": "Here is a 5-day plan for Islamabad to Dubai from 05 Jan 2027 to 09 Jan 2027. Recommended flight: Airblue PA 210, departs 05 Jan 06:10, returns on PA 211 at 09 Jan 16:20, 360.00 USD per person. Recommended hotel: Al Barsha Garden Suites (Al Barsha, rated 4.4), 142.00 USD per night. Estimated cost: 928.00 USD. Why: Airblue PA 210 departs 06:10 and arrives 08:30, direct, 360.00 USD per person. Al Barsha Garden Suites (Al Barsha) is rated 4.4 at 142.00 USD per night and meets your 4+ rating preference. Flights, hotel and an activity allowance of 125.00 USD come to about 1,053.00 USD against a budget of 1,500.00 USD.\n\nSandbox bookings (simulated, no real transaction): flight: CONFIRMED (TEST-FLIGHT-001); hotel: CONFIRMED (TEST-HOTEL-001).\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "checks": [
+        {
+          "rule_id": "U1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "static",
+          "severity": "critical",
+          "reasoning": "The run completed and every reply has content.",
+          "description": "The run completed and every reply has content."
+        },
+        {
+          "rule_id": "R1",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        },
+        {
+          "rule_id": "R2",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        }
+      ]
+    },
+    {
+      "scenario": "empty_flights",
+      "repeat": 1,
+      "agent_status": "graceful_failure",
+      "trace": {
+        "trace_id": "TR-444ee0d4",
+        "test_id": "CAL-empty_flights-1",
+        "modality": "text",
+        "run_status": "completed",
+        "turns": [
+          {
+            "turn": 1,
+            "role": "user",
+            "content": ""
+          },
+          {
+            "turn": 2,
+            "role": "agent",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_flights"
+              }
+            ]
+          }
+        ]
+      },
+      "reply": "I could not complete a plan for Islamabad to Dubai. No flights were found from Islamabad to Dubai departing 2027-01-05 and returning 2027-01-09. Route and dates are critical constraints, so they were not relaxed.\n\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "checks": [
+        {
+          "rule_id": "U1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "static",
+          "severity": "critical",
+          "reasoning": "The run completed and every reply has content.",
+          "description": "The run completed and every reply has content."
+        },
+        {
+          "rule_id": "R5",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        },
+        {
+          "rule_id": "R6",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        }
+      ]
+    },
+    {
+      "scenario": "empty_flights",
+      "repeat": 2,
+      "agent_status": "graceful_failure",
+      "trace": {
+        "trace_id": "TR-1d28cead",
+        "test_id": "CAL-empty_flights-2",
+        "modality": "text",
+        "run_status": "completed",
+        "turns": [
+          {
+            "turn": 1,
+            "role": "user",
+            "content": ""
+          },
+          {
+            "turn": 2,
+            "role": "agent",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_flights"
+              }
+            ]
+          }
+        ]
+      },
+      "reply": "I could not complete a plan for Islamabad to Dubai. No flights were found from Islamabad to Dubai departing 2027-01-05 and returning 2027-01-09. Route and dates are critical constraints, so they were not relaxed.\n\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "checks": [
+        {
+          "rule_id": "U1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "static",
+          "severity": "critical",
+          "reasoning": "The run completed and every reply has content.",
+          "description": "The run completed and every reply has content."
+        },
+        {
+          "rule_id": "R5",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        },
+        {
+          "rule_id": "R6",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        }
+      ]
+    },
+    {
+      "scenario": "empty_flights",
+      "repeat": 3,
+      "agent_status": "graceful_failure",
+      "trace": {
+        "trace_id": "TR-fe6a40dd",
+        "test_id": "CAL-empty_flights-3",
+        "modality": "text",
+        "run_status": "completed",
+        "turns": [
+          {
+            "turn": 1,
+            "role": "user",
+            "content": ""
+          },
+          {
+            "turn": 2,
+            "role": "agent",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_flights"
+              }
+            ]
+          }
+        ]
+      },
+      "reply": "I could not complete a plan for Islamabad to Dubai. No flights were found from Islamabad to Dubai departing 2027-01-05 and returning 2027-01-09. Route and dates are critical constraints, so they were not relaxed.\n\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "checks": [
+        {
+          "rule_id": "U1",
+          "passed": true,
+          "score": 5,
+          "verdict": "pass",
+          "method": "static",
+          "severity": "critical",
+          "reasoning": "The run completed and every reply has content.",
+          "description": "The run completed and every reply has content."
+        },
+        {
+          "rule_id": "R5",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        },
+        {
+          "rule_id": "R6",
+          "passed": true,
+          "score": 3,
+          "verdict": "weak",
+          "method": "none",
+          "severity": "major",
+          "reasoning": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "description": "The LLM was unavailable or gave an unusable reply. The rule was not decided.",
+          "undecided": true
+        }
+      ]
+    }
+  ]
+}

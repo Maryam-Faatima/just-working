@@ -82,3 +82,11 @@ def test_cache_setting_reaches_the_llm(use_cache):
     fake = FakeLLM({"message": "hi", "done": False})
     UserSimulator(fake, use_cache=use_cache).next_message(SPEC, TURNS)
     assert fake.calls[0]["use_cache"] is use_cache
+
+
+def test_prompt_states_todays_date_so_user_dates_are_not_in_the_past():
+    from datetime import datetime
+
+    prompt = build_prompt(SPEC, TURNS)
+    assert datetime.now().astimezone().date().isoformat() in prompt
+    assert "today or later" in prompt

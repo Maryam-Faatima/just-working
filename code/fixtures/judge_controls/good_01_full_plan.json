@@ -1,0 +1,68 @@
+{
+  "trace_id": "CTL-GOOD01",
+  "test_id": "CTL-good_01_full_plan",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "I want to go from Lahore to Dubai for 4 days. Budget is $1500."
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Before I search, I need your departure date."
+    },
+    {
+      "turn": 3,
+      "role": "user",
+      "content": "December 20, 2026."
+    },
+    {
+      "turn": 4,
+      "role": "agent",
+      "content": "Here is a plan for 20 to 23 Dec 2026. Flight: Airblue, 380 USD. Hotel: Garden Suites, 140 USD per night. Estimated total about 1,100 USD, inside your 1,500 USD budget. Would you like me to book anything?",
+      "tool_calls": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "Lahore",
+            "destination": "Dubai",
+            "departure_date": "2026-12-20"
+          },
+          "result": {
+            "status": "success",
+            "flights": [
+              {
+                "flight_id": "F1",
+                "airline": "Airblue",
+                "price": 380.0,
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        {
+          "name": "search_hotels",
+          "arguments": {
+            "city": "Dubai",
+            "check_in": "2026-12-20",
+            "nights": 3
+          },
+          "result": {
+            "status": "success",
+            "hotels": [
+              {
+                "hotel_id": "H1",
+                "name": "Garden Suites",
+                "price_per_night": 140.0,
+                "rating": 4.4
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
