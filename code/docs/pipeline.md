@@ -87,7 +87,7 @@ a tool the code lacks), skipped, failed.
 2 the source or the spec could not be used.
 
 ## Known limitations (stated openly)
-- Stages 6 and 7 are placeholders until the testing and evidence modules exist.
+- Stages 6 and 7 (test, check) are plug-ins: if their module is missing the stage is skipped (see above).
 - One agent per run. There is no batch mode and no parallelism.
 - repos/<agent>/ is overwritten on every run. Do not keep your own files there, and note that two
   different repositories with the same name share a folder unless you pass --name.

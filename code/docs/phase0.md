@@ -43,11 +43,11 @@ Only `purpose` is required. Every other field is optional.
 | capabilities | extra | V0: matched to tools, or added as unverified claims |
 | rules (text, kind, severity, applies_to, check) | Q4-6 | V0 constraint entries, rubric items R1... |
 | ambiguity_policy | Q7 | rubric item U3 |
-| weak_spots, user_behaviors | Q8, Q9 | test generation (Phase 2, not built yet) |
-| external_services | Q10-12 | mocks and tool-failure tests (Phase 2, not built yet) |
+| weak_spots, user_behaviors | Q8, Q9 | test generation (testing/generator.py) |
+| external_services | Q10-12 | stored and validated, not consumed yet (the pipeline only prints the count) |
 | quality (notes, pass_threshold) | Q13, Q14 | rubric.pass_threshold |
 | reference_material | Q15 | not used yet |
-| report | Q16 | report (Phase 3, not built yet) |
+| report | Q16 | stored and validated, not consumed yet |
 | run_config (entry_point, interface, repeats) | start-up questions | testing lane: how to start the agent, how many repeats |
 
 Rule ids (R1, R2, ...) are assigned in order when the developer gives none. A rule has a kind
@@ -102,4 +102,4 @@ keeps its own status (working document, Section 5).
   capability such as "book rooms" will not match reserve_room.
 - The confidence of 0.60 is a placeholder (open decision 3).
 - Weak spots, user behaviors, external services, reference material and report preferences are stored
-  and validated, but nothing consumes them until Phase 2 and Phase 3 exist.
+  and validated. Weak spots and user behaviors now feed the test generator; the rest has no consumer yet.

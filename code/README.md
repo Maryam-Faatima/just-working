@@ -12,7 +12,7 @@ Early development (FYP-1).
 ## Structure
 | Folder | Purpose |
 |--------|---------|
-| `schemas/` | JSON schemas for model, test spec, trace, and finding |
+| `schemas/` | JSON schemas for requirements spec, model entry, test spec, trace, finding and rubric |
 | `fixtures/` | Sample JSON outputs for others to build and test against |
 | `target_agent/` | Sample booking agent used as the test target |
 | `understand/` | Phase 1 — parsing, call graph, RAG, model store, reconciliation |

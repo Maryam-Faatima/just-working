@@ -38,16 +38,20 @@ Agreeing with the checks does not make the judge correct, so a person reads the 
 4. `python -m evaluation.audit kappa a.csv b.csv` gives agreement and Cohen's kappa between two reviewers.
 5. `python -m evaluation.metrics outputs/<agent>` collects coverage, findings, pass^k, judge agreement, consistency and audit precision into `evaluation_metrics.json` and `.md`. It reads existing files, calls no LLM, and lists any missing input instead of guessing. `brier()` and `ece()` are plain functions for the calibration study (MF-5).
 
-## Results so far (target_agent, 27 Nov 2026)
+## Results so far (target_agent, 29 Nov 2026)
+
+The first run on 27 Nov was distorted by the simulated user asking for dates in the past (decision 90). The numbers below are from the rerun after that fix: 30 runs, rubric built with `--spec` (6 rules).
 
 | Check | Result |
 |---|---|
 | Positive control (`fixtures/recorded/trace_good.json`) | Overall 5/5, 4 rules pass, 0 weak, 0 fail. The judge gives top marks to a good trace |
-| Judge stage over all traces | 27 judged, 3 not judged (crash or timeout), 0 undecided, mean score 2.0 |
-| Agreement with checks | 11 both_fail, 16 judge_only, 0 both_ok, 0 checks_only, rate 0.407 |
-| Consistency (`--repeat 3 --limit 5`) | Not measured: the Groq daily quota ran out, so all 5 traces are `incomplete_traces` (decision 88). Re-run after the quota resets |
+| Judge stage over all traces | 30 judged, 0 undecided, mean score 1.53 (score 1 on 15 runs, 2 on 14, 3 on 1) |
+| Agreement with checks | 20 both_fail, 10 judge_only, 0 both_ok, 0 checks_only, rate 0.67, 95% interval 0.488 to 0.808 |
+| Blind human audit (one labeller, 13 rows) | judge_only: 9 of 10 confirmed real failures, 90%, interval 0.596 to 0.982. both_fail: 3 of 3, interval 0.438 to 1.0 |
+| Consistency (`--repeat 3 --limit 5`) | Identical scores on 4 of 5 traces, same verdict on 4, mean spread 0.4 |
+| Control traces | 10 of 11 in the expected range, interval 0.623 to 0.984 (see below) |
 
-All 27 scores are 2, so the judge separates good from bad (5 versus 2) but not degrees of bad. The human audit decides whether the 16 judge_only failures are real.
+The judge is not constant: scores run from 1 to 3 with varied reasoning. The target agent fails almost every run by design, so there is no good run from a real agent. The audit has one labeller, who is also an author, so there is no kappa yet.
 
 ## Control traces (`evaluation/judge_controls.py`)
 
