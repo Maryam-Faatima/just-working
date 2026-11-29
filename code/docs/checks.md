@@ -94,3 +94,5 @@ fail, 2 bad input.
 
 ## Tests
 tests/test_checks.py (fake LLM, no network, a support agent rather than the booking testbed).
+
+`fixtures/check_results.json` is the contract fixture (SH-1): the output of `python -m testing.checks fixtures/recorded/trace_good.json fixtures/travel_rubric.json --no-llm`. `tests/test_checks.py::test_fixture_check_results_matches_the_contract` pins its fields and fails if a fresh static run no longer equals it. Rules the checks cannot decide without the LLM show as weak with method `none`.

@@ -1,6 +1,6 @@
 # TRACKING.md: GreatTest FYP-1 Final
 
-Last updated: 27 Nov 2026. Update this file in every PR that finishes or moves a task.
+Last updated: 29 Nov 2026. Update this file in every PR that finishes or moves a task.
 Key dates: poster due 20 Nov (week 13), FYP-1 Final about 4 Dec (week 15).
 Status key: DONE (merged, tests pass), BUILT (code exists in repo, tick not confirmed), TODO, LATE (past target date).
 Last verified: 25 Nov, pytest on the PC after merging develop into Maryam-calibration: 666 passed, 5 skipped, 1 failed because real Groq keys were set in the shell (test_keys_are_split_trimmed_and_not_repeated, fixed afterwards). ruff, the CD workflow and the checks CLI were not re-verified.
@@ -40,14 +40,14 @@ Last verified: 25 Nov, pytest on the PC after merging develop into Maryam-calibr
 | AY-4 | Report on real runs | 18 Nov | DONE | Coverage, severity, reproducibility, model changes, evidence chains, a judge score for every run |
 | AY-5 | UI on real runs, remove SIMULATION label | 19 Nov | DONE | PDF shows all report sections |
 | AY-6 | Conference poster, 22.5 x 34.5 in portrait, source + JPEG | 20 Nov | DONE | |
-| AY-7 | Judge reliability study | 25 Nov | BUILT | Judge stage, consistency check, blind audit, 11 control traces and metrics exist (decisions 87 to 89, 91, docs/judge.md). 27 Nov: positive control done (fixtures/recorded/trace_good.json scores 5/5, 4 rules pass) and judge stage run on target_agent (27 of 27 judged traces, 0 undecided, mean 2.0, agreement 40.7%). Open: human labels (audit sheet), consistency re-run (Groq daily quota hit, 5 traces incomplete), write-up. Watch: all 27 scores are exactly 2, check for a harsh judge or a rubric gap before claiming anything |
-| AY-8 | FYP-2 evaluation plan | 26 Nov | BUILT | Draft written. Fill in the AY-7 numbers, then add to the report |
+| AY-7 | Judge reliability study | 25 Nov | DONE | 29 Nov, target_agent, 30 runs after the simulator date fix (decision 90): 30 of 30 judged, 0 undecided, mean 1.53; agreement with checks 67% (20 both fail, 10 judge only); blind audit 9 of 10 judge-only confirmed (interval 0.596 to 0.982), 3 of 3 both-fail sample; consistency 4 of 5 traces identical, spread 0.4; positive control 5/5; 11 control traces 10 of 11 in range (decision 91). Limits: one labeller, no kappa, 5 traces for consistency, buggy agent gives no good runs. Open: second labeller for kappa (optional), write-up in the report |
+| AY-8 | FYP-2 evaluation plan | 26 Nov | DONE | 29 Nov: .docx updated with the FYP-1 numbers (calibration, judge audit, consistency, controls). Still to do: add it to the report |
 | AY-9 | Requirements and scope chapters | 27 Nov | TODO | |
 
 ## Shared
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| SH-1 | Contract fixtures | DONE (EH part), verify MF and AY fixtures | check_results.json, judge_results.json |
+| SH-1 | Contract fixtures | DONE | 29 Nov: judge_results.json already had a contract test. fixtures/check_results.json did not exist; added it (static run on trace_good.json and travel_rubric.json) with a shape test in tests/test_checks.py. No JSON schema exists for either file; adding one is a contract change needing all three |
 | SH-2 | One command runs Phases 0 to 3 on target agent | TODO | Integration, 17 to 20 Nov window already passing |
 | SH-3 | Same path on one external LangGraph agent | TODO | |
 | SH-4 | Action register + milestone log, paste supervisor and co-supervisor mid-eval feedback | TODO | MF |
@@ -102,3 +102,4 @@ Never cut: generated persona test, deterministic check, live flip, evidence chai
 - 26 Nov 2026: docs/target_agents_questionnaire.md added (also kept in the Claude project): the demo agents with the real entry points, which ones can be tested and which cannot.
 - 27 Nov 2026: AY-7 results: positive control (trace_good.json) 5/5 with 4 rules pass, so the judge is not harsh on a good trace. Judge stage on target_agent: 27 judged, 0 undecided, mean 2.0, 11 both_fail, 16 judge_only, 0 checks_only, agreement 0.407. Consistency re-run with --repeat 3 --limit 5 stopped at the Groq daily token limit (199,766 of 200,000); all 5 traces went to incomplete_traces (decision 88). Re-run after the quota resets.
 - 29 Nov 2026: AY-7 control traces added (fixtures/judge_controls/, evaluation/judge_controls.py, decision 91): 11 hand-written travel conversations (5 good, 3 borderline, 3 bad) to verify the judge separates good from bad behavior independently of target agent bugs.
+- 29 Nov 2026: AY-7 and AY-8 closed at FYP-1 scale. Re-ran target_agent with the fixed simulator (30 of 30 completed), judged all traces with the 6-rule rubric, ran consistency and the blind audit, added 11 control traces. A run without --spec gives a 1-rule rubric; always pass --spec.

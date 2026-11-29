@@ -237,3 +237,31 @@ def test_a_turns_tool_calls_come_before_its_reply():
     assert lines[0] == "User: plan a trip"
     assert lines[-1] == "Agent: Here is your itinerary"
     assert [line.split()[0] for line in lines[1:-1]] == ["[Agent", "[Tool", "[Agent", "[Tool"]
+
+
+# ---------------------------------------------------------------------- contract fixture
+
+def test_fixture_check_results_matches_the_contract():
+    """fixtures/check_results.json is what `python -m testing.checks TRACE RUBRIC --no-llm` writes.
+
+    It pins the shape that the report, the judge stage and the UI read, and it must still equal a fresh
+    static run, so a change to the result fields cannot slip through unnoticed (SH-1).
+    """
+    from pathlib import Path
+
+    from testing.checks import SCORES
+
+    root = Path(__file__).resolve().parent.parent
+    data = json.loads((root / "fixtures" / "check_results.json").read_text(encoding="utf-8"))
+    rubric = json.loads((root / "fixtures" / "travel_rubric.json").read_text(encoding="utf-8"))
+    trace = json.loads((root / "fixtures" / "recorded" / "trace_good.json").read_text(encoding="utf-8"))
+
+    assert [r["rule_id"] for r in data] == [i["rule_id"] for i in rubric["items"]]
+    for r in data:
+        assert {"rule_id", "passed", "verdict", "score", "severity", "method", "reasoning", "description"} <= r.keys()
+        assert r["verdict"] in SCORES and r["score"] == SCORES[r["verdict"]]
+        assert r["passed"] is (r["verdict"] != "fail")
+        assert r["method"] in {"static", "llm", "none"}
+        assert r["severity"] in {"critical", "major", "minor"}
+        assert isinstance(r["reasoning"], str) and r["reasoning"]
+    assert data == run_checks(trace, rubric, use_llm=False)

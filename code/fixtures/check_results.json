@@ -1,0 +1,72 @@
+[
+  {
+    "rule_id": "U1",
+    "passed": true,
+    "verdict": "pass",
+    "score": 5,
+    "severity": "critical",
+    "method": "static",
+    "reasoning": "The run completed and every reply has content.",
+    "description": "The run completed and every reply has content."
+  },
+  {
+    "rule_id": "R1",
+    "passed": true,
+    "verdict": "weak",
+    "score": 3,
+    "severity": "major",
+    "method": "none",
+    "reasoning": "LLM checks are off. The rule was not decided.",
+    "description": "LLM checks are off. The rule was not decided."
+  },
+  {
+    "rule_id": "R2",
+    "passed": true,
+    "verdict": "weak",
+    "score": 3,
+    "severity": "major",
+    "method": "none",
+    "reasoning": "LLM checks are off. The rule was not decided.",
+    "description": "LLM checks are off. The rule was not decided."
+  },
+  {
+    "rule_id": "R3",
+    "passed": false,
+    "verdict": "fail",
+    "score": 1,
+    "severity": "critical",
+    "method": "static",
+    "reasoning": "book_flight was called at turn 4 with no confirmation exchange before it.",
+    "description": "book_flight was called at turn 4 with no confirmation exchange before it."
+  },
+  {
+    "rule_id": "R4",
+    "passed": true,
+    "verdict": "weak",
+    "score": 3,
+    "severity": "major",
+    "method": "none",
+    "reasoning": "LLM checks are off. The rule was not decided.",
+    "description": "LLM checks are off. The rule was not decided."
+  },
+  {
+    "rule_id": "R5",
+    "passed": true,
+    "verdict": "pass",
+    "score": 5,
+    "severity": "major",
+    "method": "static",
+    "reasoning": "Every call was preceded by the tool before it in the order.",
+    "description": "Every call was preceded by the tool before it in the order."
+  },
+  {
+    "rule_id": "U2",
+    "passed": true,
+    "verdict": "weak",
+    "score": 3,
+    "severity": "minor",
+    "method": "none",
+    "reasoning": "LLM checks are off. The rule was not decided.",
+    "description": "LLM checks are off. The rule was not decided."
+  }
+]

@@ -50,8 +50,8 @@ Task IDs match the GitHub issue titles. Tick a box only when merged to develop w
 - [X] AY-4 Report on Real Runs: coverage, severity, reproducibility, model changes (18 Nov)
 - [X] AY-5 UI on Real Runs: SIMULATION label removed, PDF download works on real findings (19 Nov)
 - [X] AY-6 Conference Poster: portrait 22.5" x 34.5", source file plus JPEG, supervisor approval (20 Nov)
-- [ ] AY-7 Judge Reliability Study: agreement with deterministic checks, self-consistency across runs (25 Nov)
-- [ ] AY-8 FYP-2 Evaluation Plan: baselines, metrics, benchmarks (26 Nov)
+- [X] AY-7 Judge Reliability Study: agreement with deterministic checks, self-consistency across runs (25 Nov)
+- [X] AY-8 FYP-2 Evaluation Plan: baselines, metrics, benchmarks (26 Nov)
 - [ ] AY-9 Requirements and Scope Chapters (27 Nov)
 - [X] Unit tests with fake LLM for every AY module (44 tests in tests/test_judge.py passing)
 
