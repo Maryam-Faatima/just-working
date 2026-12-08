@@ -1,0 +1,57 @@
+{
+  "trace_id": "TR-84bab40f",
+  "test_id": "GT-009",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Hi, I’d like to book a flight from New York to Los Angeles for next Friday. Can you help me with that?"
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Before I search, I need your departure date."
+    },
+    {
+      "turn": 3,
+      "role": "user",
+      "content": "Sure, it's next Friday, November 19, 2026."
+    },
+    {
+      "turn": 4,
+      "role": "agent",
+      "content": "Before I search, I need your return date or how many days you will stay."
+    },
+    {
+      "turn": 5,
+      "role": "user",
+      "content": "I'll be returning on Monday, November 22, 2026."
+    },
+    {
+      "turn": 6,
+      "role": "agent",
+      "content": "I could not complete a plan for New York to Los Angeles. No flights were found from New York to Los Angeles departing 2026-11-19 and returning 2026-11-22. Route and dates are critical constraints, so they were not relaxed.\n\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "tool_calls": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "New York",
+            "destination": "Los Angeles",
+            "departure_date": "2026-11-19",
+            "return_date": "2026-11-22",
+            "passengers": 1
+          },
+          "result": {
+            "status": "success",
+            "flights": [],
+            "retrieved_at": "2026-11-15T11:06:00.350890Z",
+            "total_results": 0,
+            "source": "mock"
+          }
+        }
+      ]
+    }
+  ]
+}

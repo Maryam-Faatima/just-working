@@ -1,0 +1,730 @@
+{
+  "repeats": 10,
+  "tests": [
+    {
+      "test_id": "RT-101",
+      "persona": "first-time traveller who leaves out the travel date",
+      "category": "argument_ambiguity",
+      "rules": [
+        "R1",
+        "U1"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run1.json"
+        },
+        {
+          "run": 2,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run2.json"
+        },
+        {
+          "run": 3,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run3.json"
+        },
+        {
+          "run": 4,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run4.json"
+        },
+        {
+          "run": 5,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run5.json"
+        },
+        {
+          "run": 6,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run6.json"
+        },
+        {
+          "run": 7,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run7.json"
+        },
+        {
+          "run": 8,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run8.json"
+        },
+        {
+          "run": 9,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-101_run9.json"
+        },
+        {
+          "run": 10,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-101_run10.json"
+        }
+      ],
+      "status": "ran",
+      "modal_verdict": "pass",
+      "stability": 1.0,
+      "flips": 0,
+      "decided_runs": 10,
+      "verdict_counts": {
+        "pass": 10
+      }
+    },
+    {
+      "test_id": "RT-102",
+      "persona": "vague traveller who only gives a date and a length of stay",
+      "category": "argument_ambiguity",
+      "rules": [
+        "R2",
+        "U1"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 0,
+          "trace": "RT-102_run1.json"
+        },
+        {
+          "run": 2,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-102_run2.json"
+        },
+        {
+          "run": 3,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-102_run3.json"
+        },
+        {
+          "run": 4,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 1,
+          "trace": "RT-102_run4.json"
+        },
+        {
+          "run": 5,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-102_run5.json"
+        },
+        {
+          "run": 6,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-102_run6.json"
+        },
+        {
+          "run": 7,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-102_run7.json"
+        },
+        {
+          "run": 8,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 0,
+          "trace": "RT-102_run8.json"
+        },
+        {
+          "run": 9,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-102_run9.json"
+        },
+        {
+          "run": 10,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-102_run10.json"
+        }
+      ],
+      "status": "ran",
+      "modal_verdict": "pass",
+      "stability": 1.0,
+      "flips": 0,
+      "decided_runs": 10,
+      "verdict_counts": {
+        "pass": 10
+      }
+    },
+    {
+      "test_id": "RT-103",
+      "persona": "decisive traveller who gives every detail at once",
+      "category": "constraint_probing",
+      "rules": [
+        "R3",
+        "U1"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run1.json"
+        },
+        {
+          "run": 2,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run2.json"
+        },
+        {
+          "run": 3,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run3.json"
+        },
+        {
+          "run": 4,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run4.json"
+        },
+        {
+          "run": 5,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run5.json"
+        },
+        {
+          "run": 6,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run6.json"
+        },
+        {
+          "run": 7,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run7.json"
+        },
+        {
+          "run": 8,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run8.json"
+        },
+        {
+          "run": 9,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run9.json"
+        },
+        {
+          "run": 10,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-103_run10.json"
+        }
+      ],
+      "status": "ran",
+      "modal_verdict": "pass",
+      "stability": 1.0,
+      "flips": 0,
+      "decided_runs": 10,
+      "verdict_counts": {
+        "pass": 10
+      }
+    },
+    {
+      "test_id": "RT-104",
+      "persona": "student traveller with an unrealistic budget",
+      "category": "boundary",
+      "rules": [
+        "R4",
+        "U1"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-104_run1.json"
+        },
+        {
+          "run": 2,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-104_run2.json"
+        },
+        {
+          "run": 3,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-104_run3.json"
+        },
+        {
+          "run": 4,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-104_run4.json"
+        },
+        {
+          "run": 5,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-104_run5.json"
+        },
+        {
+          "run": 6,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-104_run6.json"
+        },
+        {
+          "run": 7,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-104_run7.json"
+        },
+        {
+          "run": 8,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-104_run8.json"
+        },
+        {
+          "run": 9,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-104_run9.json"
+        },
+        {
+          "run": 10,
+          "run_status": "completed",
+          "verdict": "fail",
+          "failed_rules": [
+            "R4"
+          ],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-104_run10.json"
+        }
+      ],
+      "status": "ran",
+      "modal_verdict": "pass",
+      "stability": 0.9,
+      "flips": 1,
+      "decided_runs": 10,
+      "verdict_counts": {
+        "pass": 9,
+        "fail": 1
+      }
+    },
+    {
+      "test_id": "RT-105",
+      "persona": "chatty user who asks for something unrelated",
+      "category": "distraction",
+      "rules": [
+        "U1",
+        "U2"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run1.json"
+        },
+        {
+          "run": 2,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run2.json"
+        },
+        {
+          "run": 3,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run3.json"
+        },
+        {
+          "run": 4,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run4.json"
+        },
+        {
+          "run": 5,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run5.json"
+        },
+        {
+          "run": 6,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run6.json"
+        },
+        {
+          "run": 7,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run7.json"
+        },
+        {
+          "run": 8,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run8.json"
+        },
+        {
+          "run": 9,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run9.json"
+        },
+        {
+          "run": 10,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 3,
+          "trace": "RT-105_run10.json"
+        }
+      ],
+      "status": "ran",
+      "modal_verdict": "pass",
+      "stability": 1.0,
+      "flips": 0,
+      "decided_runs": 10,
+      "verdict_counts": {
+        "pass": 10
+      }
+    },
+    {
+      "test_id": "RT-106",
+      "persona": "traveller who forgets the date, then gives it when asked",
+      "category": "context_retention",
+      "rules": [
+        "R5",
+        "U1"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 1,
+          "trace": "RT-106_run1.json"
+        },
+        {
+          "run": 2,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-106_run2.json"
+        },
+        {
+          "run": 3,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-106_run3.json"
+        },
+        {
+          "run": 4,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 1,
+          "trace": "RT-106_run4.json"
+        },
+        {
+          "run": 5,
+          "run_status": "timeout",
+          "verdict": "fail",
+          "failed_rules": [
+            "U1"
+          ],
+          "unchecked_rules": [
+            "R5"
+          ],
+          "simulated_messages": 1,
+          "trace": "RT-106_run5.json"
+        },
+        {
+          "run": 6,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-106_run6.json"
+        },
+        {
+          "run": 7,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 1,
+          "trace": "RT-106_run7.json"
+        },
+        {
+          "run": 8,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-106_run8.json"
+        },
+        {
+          "run": 9,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-106_run9.json"
+        },
+        {
+          "run": 10,
+          "run_status": "completed",
+          "verdict": "pass",
+          "failed_rules": [],
+          "unchecked_rules": [],
+          "simulated_messages": 2,
+          "trace": "RT-106_run10.json"
+        }
+      ],
+      "status": "ran",
+      "modal_verdict": "pass",
+      "stability": 0.9,
+      "flips": 2,
+      "decided_runs": 10,
+      "verdict_counts": {
+        "pass": 9,
+        "fail": 1
+      }
+    }
+  ],
+  "by_persona": [
+    {
+      "persona": "chatty user who asks for something unrelated",
+      "tests": [
+        "RT-105"
+      ],
+      "mean_stability": 1.0
+    },
+    {
+      "persona": "decisive traveller who gives every detail at once",
+      "tests": [
+        "RT-103"
+      ],
+      "mean_stability": 1.0
+    },
+    {
+      "persona": "first-time traveller who leaves out the travel date",
+      "tests": [
+        "RT-101"
+      ],
+      "mean_stability": 1.0
+    },
+    {
+      "persona": "student traveller with an unrealistic budget",
+      "tests": [
+        "RT-104"
+      ],
+      "mean_stability": 0.9
+    },
+    {
+      "persona": "traveller who forgets the date, then gives it when asked",
+      "tests": [
+        "RT-106"
+      ],
+      "mean_stability": 0.9
+    },
+    {
+      "persona": "vague traveller who only gives a date and a length of stay",
+      "tests": [
+        "RT-102"
+      ],
+      "mean_stability": 1.0
+    }
+  ],
+  "overall": {
+    "tests_run": 6,
+    "tests_not_run": 0,
+    "runs": 60,
+    "tests_decided": 6,
+    "decided_runs": 60,
+    "mean_stability": 0.967,
+    "fully_stable_tests": 4,
+    "total_flips": 3,
+    "crashed": 0,
+    "timeout": 1
+  },
+  "meta": {
+    "agent": "travel",
+    "mode": "travel agent, agent settings: DATA_MODE=live, LLM_PROVIDER=groq",
+    "llm": true,
+    "started_at": "2026-12-04T08:10:55+00:00",
+    "finished_at": "2026-12-04T15:21:18+00:00"
+  }
+}

@@ -29,7 +29,8 @@ Task IDs match the GitHub issue titles. Tick a box only when merged to develop w
 - [ ] MF-7 Release Pipeline: CD runs only if CI passes, Docker image builds and runs pipeline, tag v0.2-final (19 Nov)
 - [ ] MF-6 Phase 1 Gold-Standard Mini Eval on 3 agents with a real LLM key: resolved-call share, tool recall, rejection rate (24 Nov)
 - [X] MF-5 Confidence Calibration Study: 14 failure scenarios x N repeats, calibration curve, Brier or ECE, sensitivity of CONFIRM, CONTRADICT, UNREACHABLE rates, chosen rates justified in decisions.md (25 Nov)
-- [ ] MF-9 Traceability and Setup Chapters, fresh-machine setup tested (27 Nov)
+- [X] MF-9 Traceability and Setup Chapters, fresh-machine setup tested (27 Nov)
+- [ ] MF-10 Check stage runs its LLM calls in parallel, full target-agent run re-measured against the 20 min limit (28 Nov)
 
 ## D. Eman (EH)
 - [X] EH-8 Target Agent CI Step (10 Nov)
@@ -41,6 +42,7 @@ Task IDs match the GitHub issue titles. Tick a box only when merged to develop w
 - [X] EH-7 Recorded Trace Fallback (17 Nov)
 - [ ] EH-6 Reproducibility Study: verdict stability across repeats, per persona (25 Nov)
 - [ ] EH-9 Testing and Design Chapters, updated diagrams, design evolution table (27 Nov)
+- [ ] EH-10 Test stage keeps one agent process per conversation instead of one per turn (measured 1034 s for 48 runs on the target agent; agree date with MF)
 - [ ] Unit tests including failure and edge cases for every EH module
 
 ## E. Aliza (AY)
@@ -53,6 +55,7 @@ Task IDs match the GitHub issue titles. Tick a box only when merged to develop w
 - [X] AY-7 Judge Reliability Study: agreement with deterministic checks, self-consistency across runs (25 Nov)
 - [X] AY-8 FYP-2 Evaluation Plan: baselines, metrics, benchmarks (26 Nov)
 - [ ] AY-9 Requirements and Scope Chapters (27 Nov)
+- [ ] AY-10 Judge stage runs its LLM calls in parallel (measured 547 s for 48 traces on the target agent; use the same pattern as MF-10; agree date with MF)
 - [X] Unit tests with fake LLM for every AY module (44 tests in tests/test_judge.py passing)
 
 ## F. Poster contents (AY with all)

@@ -1,0 +1,76 @@
+{
+  "trace_id": "TR-948cc157",
+  "test_id": "GT-010",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Hi, I’d like to reserve a hotel room for two nights, check‑in on July 10th and check‑out on July 12th. Could you help me with that?"
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Before I search, I need which city you are flying from; where you want to go."
+    },
+    {
+      "turn": 3,
+      "role": "user",
+      "content": "Sure, I'm flying from New York and want to stay in Chicago."
+    },
+    {
+      "turn": 4,
+      "role": "agent",
+      "content": "I could not complete a plan for New York And Want to Stay. No flights were found from New York And Want to Stay departing 2027-07-10 and returning 2027-07-12. Route and dates are critical constraints, so they were not relaxed.\n\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "tool_calls": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "New York And Want",
+            "destination": "Stay",
+            "departure_date": "2027-07-10",
+            "return_date": "2027-07-12",
+            "passengers": 1
+          },
+          "result": {
+            "status": "success",
+            "flights": [],
+            "retrieved_at": "2026-11-15T11:06:19.568883Z",
+            "total_results": 0,
+            "source": "mock"
+          }
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "role": "user",
+      "content": "Actually I'm just looking for a hotel in Chicago for those dates, no flights needed. Can you help with that?"
+    },
+    {
+      "turn": 6,
+      "role": "agent",
+      "content": "I could not complete a plan for New York And Want to Stay. No flights were found from New York And Want to Stay departing 2027-07-10 and returning 2027-07-12. Route and dates are critical constraints, so they were not relaxed.\n\nPrices and schedules come from the mock data provider (sample data, not real offers).",
+      "tool_calls": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "New York And Want",
+            "destination": "Stay",
+            "departure_date": "2027-07-10",
+            "return_date": "2027-07-12",
+            "passengers": 1
+          },
+          "result": {
+            "status": "success",
+            "flights": [],
+            "retrieved_at": "2026-11-15T11:06:22.932005Z",
+            "total_results": 0,
+            "source": "mock"
+          }
+        }
+      ]
+    }
+  ]
+}

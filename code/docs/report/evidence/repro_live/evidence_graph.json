@@ -1,0 +1,647 @@
+{
+  "agent": "travel",
+  "built_at": "2026-11-17T17:43:33.416610+00:00",
+  "nodes": [
+    {
+      "id": "cap_001",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "search_flights",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:35-39",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "35-39",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_002",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "search_hotels",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:40-44",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "40-44",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_003",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "get_weather",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:45-48",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "45-48",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_004",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "get_exchange_rate",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:49-52",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "49-52",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_005",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "get_destination_info",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:53-56",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "53-56",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_006",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "get_return_flights",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:57-61",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "57-61",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_007",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "create_itinerary",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:62-66",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "62-66",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_008",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "validate_itinerary",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:73-75",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "73-75",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_009",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "book_flight",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:76-79",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "76-79",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "cap_010",
+      "kind": "model_entry",
+      "entry_type": "capability",
+      "name": "reserve_hotel",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/tools/travel_tools.py:80-83",
+      "kind": "code_location",
+      "file": "app/tools/travel_tools.py",
+      "lines": "80-83",
+      "pattern": "spec:ToolSpec"
+    },
+    {
+      "id": "wf_001",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "understand_request",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:53",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "53",
+      "pattern": "graph:add_node"
+    },
+    {
+      "id": "code:app/agent/graph.py:56",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "56",
+      "pattern": "graph:add_conditional_edges"
+    },
+    {
+      "id": "wf_002",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "clarify",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:58",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "58",
+      "pattern": "graph:add_edge"
+    },
+    {
+      "id": "wf_003",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "plan_trip",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:59",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "59",
+      "pattern": "graph:add_edge"
+    },
+    {
+      "id": "wf_004",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "get_currency",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:60",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "60",
+      "pattern": "graph:add_edge"
+    },
+    {
+      "id": "wf_005",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "search_flights",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:61",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "61",
+      "pattern": "graph:add_edge"
+    },
+    {
+      "id": "wf_006",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "validate_flights",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:62",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "62",
+      "pattern": "graph:add_conditional_edges"
+    },
+    {
+      "id": "wf_007",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "search_hotels",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:64",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "64",
+      "pattern": "graph:add_edge"
+    },
+    {
+      "id": "wf_008",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "validate_hotels",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:65",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "65",
+      "pattern": "graph:add_conditional_edges"
+    },
+    {
+      "id": "wf_009",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "get_weather",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:67",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "67",
+      "pattern": "graph:add_edge"
+    },
+    {
+      "id": "wf_010",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "get_destination_info",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:68",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "68",
+      "pattern": "graph:add_edge"
+    },
+    {
+      "id": "wf_011",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "select_options",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:69",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "69",
+      "pattern": "graph:add_conditional_edges"
+    },
+    {
+      "id": "wf_012",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "select_return_flight",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:71",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "71",
+      "pattern": "graph:add_edge"
+    },
+    {
+      "id": "wf_013",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "create_itinerary",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:72",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "72",
+      "pattern": "graph:add_conditional_edges"
+    },
+    {
+      "id": "wf_014",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "validate_itinerary",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:74",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "74",
+      "pattern": "graph:add_conditional_edges"
+    },
+    {
+      "id": "wf_015",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "book_trip",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:76",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "76",
+      "pattern": "graph:add_conditional_edges"
+    },
+    {
+      "id": "wf_016",
+      "kind": "model_entry",
+      "entry_type": "workflow",
+      "name": "final_response",
+      "status": "unverified",
+      "confidence": 0.75,
+      "detected_by": "rule"
+    },
+    {
+      "id": "code:app/agent/graph.py:78",
+      "kind": "code_location",
+      "file": "app/agent/graph.py",
+      "lines": "78",
+      "pattern": "graph:add_edge"
+    }
+  ],
+  "edges": [
+    {
+      "from": "code:app/tools/travel_tools.py:35-39",
+      "to": "cap_001",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:40-44",
+      "to": "cap_002",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:45-48",
+      "to": "cap_003",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:49-52",
+      "to": "cap_004",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:53-56",
+      "to": "cap_005",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:57-61",
+      "to": "cap_006",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:62-66",
+      "to": "cap_007",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:73-75",
+      "to": "cap_008",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:76-79",
+      "to": "cap_009",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/tools/travel_tools.py:80-83",
+      "to": "cap_010",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_001",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:56",
+      "to": "wf_001",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_002",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:58",
+      "to": "wf_002",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_003",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:59",
+      "to": "wf_003",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_004",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:60",
+      "to": "wf_004",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_005",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:61",
+      "to": "wf_005",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_006",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:62",
+      "to": "wf_006",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_007",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:64",
+      "to": "wf_007",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_008",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:65",
+      "to": "wf_008",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_009",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:67",
+      "to": "wf_009",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_010",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:68",
+      "to": "wf_010",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_011",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:69",
+      "to": "wf_011",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_012",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:71",
+      "to": "wf_012",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_013",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:72",
+      "to": "wf_013",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_014",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:74",
+      "to": "wf_014",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_015",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:76",
+      "to": "wf_015",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:53",
+      "to": "wf_016",
+      "relation": "supports"
+    },
+    {
+      "from": "code:app/agent/graph.py:78",
+      "to": "wf_016",
+      "relation": "supports"
+    }
+  ],
+  "stats": {
+    "nodes": 53,
+    "edges": 42,
+    "code_location_nodes": 27,
+    "model_entry_nodes": 26
+  }
+}

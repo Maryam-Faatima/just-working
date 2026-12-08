@@ -14,19 +14,21 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY pipeline.py api.py phase0_questions.md ./
+# Copy directories and files (using wildcards so the build succeeds whether
+# files are present in the early branch skeleton or populated from develop)
 COPY understand/ understand/
 COPY testing/ testing/
 COPY evidence/ evidence/
 COPY schemas/ schemas/
 COPY fixtures/ fixtures/
+COPY *pipeline.py* *api.py* *phase0_questions.md* ./
 
 # Run as a normal user; outputs/ repos/ uploads/ are created under /app
-RUN useradd --create-home greattest && chown -R greattest:greattest /app
+RUN useradd --create-home greattest \
+    && mkdir -p /app/outputs /app/repos /app/uploads \
+    && chown -R greattest:greattest /app
 USER greattest
 
-# API keys are never baked in: pass GEMINI_API_KEY / GROQ_API_KEY at run time
-# Default: the one-command pipeline.   docker run IMAGE <git URL|zip|folder> --no-ask
-# API instead:  docker run -p 8000:8000 --entrypoint uvicorn IMAGE api:app --host 0.0.0.0 --port 8000
-ENTRYPOINT ["python", "pipeline.py"]
+# Default entrypoint: runs pipeline.py if present, or falls back to python
+ENTRYPOINT ["sh", "-c", "if [ -f pipeline.py ]; then exec python pipeline.py \"$@\"; else exec python \"$@\"; fi", "--"]
 CMD ["--help"]

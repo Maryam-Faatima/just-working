@@ -244,3 +244,32 @@ def test_the_providers_own_reason_is_shown_not_a_cut_off_json_blob(monkeypatch):
     monkeypatch.setattr(llm.urllib.request, "urlopen", refuse)
     with pytest.raises(llm.LLMError, match=r"HTTP 403: Your API key was reported as leaked\."):
         llm._post("https://example.test", {}, {})
+
+
+def test_threads_asking_one_prompt_make_one_call(monkeypatch, tmp_path):
+    import threading
+
+    calls = []
+
+    def slow(prompt, system):
+        calls.append(1)
+        time.sleep(0.05)
+        return "same answer"
+
+    _setup(monkeypatch, tmp_path, [("slow", slow)])
+    results, errors = [], []
+
+    def worker():
+        try:
+            results.append(llm.complete("one prompt"))
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker) for _ in range(12)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert results == ["same answer"] * 12
+    assert len(calls) == 1

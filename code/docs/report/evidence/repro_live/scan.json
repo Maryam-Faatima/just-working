@@ -1,0 +1,457 @@
+{
+  "root": "D:\\Github_Repos\\GreatTest\\target_agent",
+  "files_scanned": 62,
+  "errors": [],
+  "tools": [
+    {
+      "name": "search_flights",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 35,
+      "end_line": 39,
+      "args": [],
+      "docstring": "Search round-trip flights between two cities for given dates. Prices are USD per passenger.",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "search_hotels",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 40,
+      "end_line": 44,
+      "args": [],
+      "docstring": "Search hotels in a city for check-in/check-out dates, optionally capped by a USD nightly price.",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "get_weather",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 45,
+      "end_line": 48,
+      "args": [],
+      "docstring": "Get the expected weather for a destination on a date.",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "get_exchange_rate",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 49,
+      "end_line": 52,
+      "args": [],
+      "docstring": "Get the conversion rate between two ISO currency codes.",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "get_destination_info",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 53,
+      "end_line": 56,
+      "args": [],
+      "docstring": "Get a destination description, attractions with sample costs, transport and general travel information.",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "get_return_flights",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 57,
+      "end_line": 61,
+      "args": [],
+      "docstring": "Get return-leg options for a selected outbound flight (live searches return outbound first).",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "create_itinerary",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 62,
+      "end_line": 66,
+      "args": [],
+      "docstring": "Build a day-by-day itinerary from the selected flight, hotel, preferences and attractions.",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "validate_itinerary",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 73,
+      "end_line": 75,
+      "args": [],
+      "docstring": "Check an itinerary for date, budget, ordering, duplicate and consistency problems.",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "book_flight",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 76,
+      "end_line": 79,
+      "args": [],
+      "docstring": "SANDBOX ONLY. Simulate booking a flight. No real booking or payment happens.",
+      "detected_by": "spec:ToolSpec"
+    },
+    {
+      "name": "reserve_hotel",
+      "file": "app/tools/travel_tools.py",
+      "start_line": 80,
+      "end_line": 83,
+      "args": [],
+      "docstring": "SANDBOX ONLY. Simulate reserving a hotel room. No real reservation or payment happens.",
+      "detected_by": "spec:ToolSpec"
+    }
+  ],
+  "registrations": [],
+  "nodes": [
+    {
+      "name": "understand_request",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "clarify",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "plan_trip",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "get_currency",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "search_flights",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "validate_flights",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "search_hotels",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "validate_hotels",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "get_weather",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "get_destination_info",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "select_options",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "select_return_flight",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "create_itinerary",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "validate_itinerary",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "book_trip",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    },
+    {
+      "name": "final_response",
+      "function": null,
+      "file": "app/agent/graph.py",
+      "line": 53
+    }
+  ],
+  "edges": [
+    {
+      "from": "START",
+      "to": "understand_request",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 55
+    },
+    {
+      "from": "understand_request",
+      "to": "clarify",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 56
+    },
+    {
+      "from": "understand_request",
+      "to": "plan_trip",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 56
+    },
+    {
+      "from": "clarify",
+      "to": "END",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 58
+    },
+    {
+      "from": "plan_trip",
+      "to": "get_currency",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 59
+    },
+    {
+      "from": "get_currency",
+      "to": "search_flights",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 60
+    },
+    {
+      "from": "search_flights",
+      "to": "validate_flights",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 61
+    },
+    {
+      "from": "validate_flights",
+      "to": "search_flights",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 62
+    },
+    {
+      "from": "validate_flights",
+      "to": "search_hotels",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 62
+    },
+    {
+      "from": "validate_flights",
+      "to": "final_response",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 62
+    },
+    {
+      "from": "search_hotels",
+      "to": "validate_hotels",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 64
+    },
+    {
+      "from": "validate_hotels",
+      "to": "search_hotels",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 65
+    },
+    {
+      "from": "validate_hotels",
+      "to": "get_weather",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 65
+    },
+    {
+      "from": "validate_hotels",
+      "to": "final_response",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 65
+    },
+    {
+      "from": "get_weather",
+      "to": "get_destination_info",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 67
+    },
+    {
+      "from": "get_destination_info",
+      "to": "select_options",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 68
+    },
+    {
+      "from": "select_options",
+      "to": "select_return_flight",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 69
+    },
+    {
+      "from": "select_options",
+      "to": "final_response",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 69
+    },
+    {
+      "from": "select_return_flight",
+      "to": "create_itinerary",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 71
+    },
+    {
+      "from": "create_itinerary",
+      "to": "validate_itinerary",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 72
+    },
+    {
+      "from": "create_itinerary",
+      "to": "final_response",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 72
+    },
+    {
+      "from": "validate_itinerary",
+      "to": "select_options",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 74
+    },
+    {
+      "from": "validate_itinerary",
+      "to": "book_trip",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 74
+    },
+    {
+      "from": "validate_itinerary",
+      "to": "final_response",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 74
+    },
+    {
+      "from": "book_trip",
+      "to": "create_itinerary",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 76
+    },
+    {
+      "from": "book_trip",
+      "to": "final_response",
+      "conditional": true,
+      "condition": "_route",
+      "file": "app/agent/graph.py",
+      "line": 76
+    },
+    {
+      "from": "final_response",
+      "to": "END",
+      "conditional": false,
+      "condition": null,
+      "file": "app/agent/graph.py",
+      "line": 78
+    }
+  ],
+  "referenced_but_not_defined": [],
+  "defined_but_not_referenced": [
+    "book_flight",
+    "create_itinerary",
+    "get_destination_info",
+    "get_exchange_rate",
+    "get_return_flights",
+    "get_weather",
+    "reserve_hotel",
+    "search_flights",
+    "search_hotels",
+    "validate_itinerary"
+  ],
+  "context_files": [
+    {
+      "file": "README.md",
+      "kind": "doc",
+      "chars": 1500,
+      "truncated": true
+    },
+    {
+      "file": ".env.example",
+      "kind": "config",
+      "chars": 1475,
+      "truncated": false
+    },
+    {
+      "file": "Dockerfile",
+      "kind": "config",
+      "chars": 781,
+      "truncated": false
+    },
+    {
+      "file": "docker-compose.yml",
+      "kind": "config",
+      "chars": 244,
+      "truncated": true
+    }
+  ],
+  "source": "target_agent",
+  "commit": null,
+  "agent": "travel",
+  "scanned_at": "2026-11-17T17:43:33+00:00"
+}

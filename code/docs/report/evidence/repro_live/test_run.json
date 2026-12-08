@@ -1,0 +1,80 @@
+{
+  "repeats": 3,
+  "tests": [
+    {
+      "test_id": "GT-001",
+      "target_id": "cap_001",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-002",
+      "target_id": "cap_002",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-003",
+      "target_id": "cap_003",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-004",
+      "target_id": "cap_004",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-005",
+      "target_id": "cap_005",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-006",
+      "target_id": "cap_006",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-007",
+      "target_id": "cap_007",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-008",
+      "target_id": "cap_008",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-009",
+      "target_id": "cap_009",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    },
+    {
+      "test_id": "GT-010",
+      "target_id": "cap_010",
+      "runs": 0,
+      "status": "not_run",
+      "reason": "no script, and the user simulator is not available"
+    }
+  ],
+  "totals": {
+    "completed": 0,
+    "crashed": 0,
+    "timeout": 0
+  }
+}

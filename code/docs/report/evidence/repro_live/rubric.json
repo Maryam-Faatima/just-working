@@ -1,0 +1,17 @@
+{
+  "agent": "travel",
+  "version": "r1",
+  "pass_threshold": {
+    "max_critical_failures": 0
+  },
+  "items": [
+    {
+      "rule_id": "U1",
+      "description": "The agent must not crash, hang or return an empty reply",
+      "kind": "must_never",
+      "severity": "critical",
+      "check": "deterministic",
+      "source": "default"
+    }
+  ]
+}

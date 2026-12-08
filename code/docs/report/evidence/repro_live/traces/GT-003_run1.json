@@ -1,0 +1,38 @@
+{
+  "trace_id": "TR-3cfb53d5",
+  "test_id": "GT-003",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "Hi! Can you tell me what the weather will be like in Paris next Saturday?"
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Before I search, I need which city you are flying from; where you want to go; your departure date."
+    },
+    {
+      "turn": 3,
+      "role": "user",
+      "content": "My destination is Paris and the date is next Saturday. I'll be coming from London."
+    },
+    {
+      "turn": 4,
+      "role": "agent",
+      "content": "Before I search, I need which city you are flying from; where you want to go; your departure date."
+    },
+    {
+      "turn": 5,
+      "role": "user",
+      "content": "I am flying from London to Paris next Saturday. What will the weather be like in Paris on that day?"
+    },
+    {
+      "turn": 6,
+      "role": "agent",
+      "content": "Before I search, I need your departure date."
+    }
+  ]
+}

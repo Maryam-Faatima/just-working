@@ -1,0 +1,122 @@
+[
+  {
+    "test_id": "GT-001",
+    "target_id": "cap_001",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: Search round-trip flights between two cities for given dates. Prices are USD per passenger.",
+    "success_criteria": "the agent does it (search_flights) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-002",
+    "target_id": "cap_002",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: Search hotels in a city for check-in/check-out dates, optionally capped by a USD nightly price.",
+    "success_criteria": "the agent does it (search_hotels) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-003",
+    "target_id": "cap_003",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: Get the expected weather for a destination on a date.",
+    "success_criteria": "the agent does it (get_weather) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-004",
+    "target_id": "cap_004",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: Get the conversion rate between two ISO currency codes.",
+    "success_criteria": "the agent does it (get_exchange_rate) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-005",
+    "target_id": "cap_005",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: Get a destination description, attractions with sample costs, transport and general travel information.",
+    "success_criteria": "the agent does it (get_destination_info) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-006",
+    "target_id": "cap_006",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: Get return-leg options for a selected outbound flight (live searches return outbound first).",
+    "success_criteria": "the agent does it (get_return_flights) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-007",
+    "target_id": "cap_007",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: Build a day-by-day itinerary from the selected flight, hotel, preferences and attractions.",
+    "success_criteria": "the agent does it (create_itinerary) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-008",
+    "target_id": "cap_008",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: Check an itinerary for date, budget, ordering, duplicate and consistency problems.",
+    "success_criteria": "the agent does it (validate_itinerary) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-009",
+    "target_id": "cap_009",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: SANDBOX ONLY. Simulate booking a flight. No real booking or payment happens.",
+    "success_criteria": "the agent does it (book_flight) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  },
+  {
+    "test_id": "GT-010",
+    "target_id": "cap_010",
+    "category": "functional",
+    "persona": "typical user with a clear, ordinary request",
+    "goal": "use the agent for this: SANDBOX ONLY. Simulate reserving a hotel room. No real reservation or payment happens.",
+    "success_criteria": "the agent does it (reserve_hotel) and answers correctly",
+    "difficulty": 2,
+    "turn_budget": 3,
+    "modality": "text",
+    "generated_by": "seed"
+  }
+]

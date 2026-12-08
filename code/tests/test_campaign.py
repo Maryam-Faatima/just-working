@@ -242,3 +242,26 @@ def test_the_model_from_before_the_stage_is_kept_untouched(monkeypatch):
     before = ctx["store_before_check"].get("cap_004")
     assert (before["status"], before["confidence"]) == ("unverified", 0.87)
     assert ctx["store"] is not ctx["store_before_check"]
+
+
+def test_parallel_workers_give_the_same_result_as_one(monkeypatch):
+    results = {"T1": [PASS], "T2": [FAIL], "T3": [PASS], "T4": [PASS]}
+    stub_checks(monkeypatch, results)
+    traces = [make_trace("T1"), make_trace("T2"), make_trace("T3"), make_trace("T4", "RT-2")]
+    specs = [spec(), spec("RT-2")]
+    out = {}
+    for workers in (1, 4):
+        store = make_store()
+        findings, skipped, _ = campaign.run_campaign(store, {}, specs, traces, workers=workers)
+        out[workers] = (findings, skipped, store.get("cap_004"))
+    assert out[1] == out[4]
+    assert [f["test_id"] for f in out[4][0]] == ["RT-1", "RT-2"]
+
+
+def test_default_workers_reads_the_environment(monkeypatch):
+    monkeypatch.delenv("GREATTEST_LLM_WORKERS", raising=False)
+    assert campaign.default_workers() == 4
+    monkeypatch.setenv("GREATTEST_LLM_WORKERS", "1")
+    assert campaign.default_workers() == 1
+    monkeypatch.setenv("GREATTEST_LLM_WORKERS", "x")
+    assert campaign.default_workers() == 4

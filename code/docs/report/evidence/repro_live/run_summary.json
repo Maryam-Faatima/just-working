@@ -1,0 +1,54 @@
+{
+  "agent": "travel",
+  "source": "target_agent",
+  "commit": null,
+  "started_at": "2026-11-17T17:43:31+00:00",
+  "spec": null,
+  "spec_warnings": [],
+  "ok": true,
+  "stages": [
+    {
+      "stage": "spec",
+      "status": "skipped",
+      "detail": "no spec: the model is built from code only and the rubric has the defaults (run in a terminal to answer the questionnaire, or pass --spec)",
+      "seconds": 0.0
+    },
+    {
+      "stage": "scan",
+      "status": "ok",
+      "detail": "62 files, 10 tools, 16 nodes, 27 edges, 4 doc/config files",
+      "seconds": 1.23
+    },
+    {
+      "stage": "callgraph",
+      "status": "ok",
+      "detail": "241 functions, 416 resolved calls, 0 agent calls, 659 unresolved",
+      "seconds": 0.23
+    },
+    {
+      "stage": "model",
+      "status": "ok",
+      "detail": "10 capabilities, 16 workflow steps from the code; rubric has 1 items",
+      "seconds": 0.01
+    },
+    {
+      "stage": "infer",
+      "status": "skipped",
+      "detail": "--no-llm: model_v0.json holds the rule-based model",
+      "seconds": 0.0
+    },
+    {
+      "stage": "test",
+      "status": "ok",
+      "detail": "0 test(s) x 3 run(s): 0 completed, 0 crashed, 0 timed out; 10 not run (unscripted tests need the user simulator)",
+      "seconds": 0.07
+    },
+    {
+      "stage": "report",
+      "status": "ok",
+      "detail": "evidence graph: 53 nodes, 42 edges \u2014 evidence_graph.json, report.md",
+      "seconds": 0.0
+    }
+  ],
+  "folder": "D:\\Github_Repos\\GreatTest\\outputs\\travel"
+}

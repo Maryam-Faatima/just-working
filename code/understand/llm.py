@@ -12,6 +12,7 @@ import http.client
 import json
 import os
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -183,22 +184,37 @@ def _cache_path(prompt, system):
     return CACHE_DIR / f"{digest[:24]}.json"
 
 
+_prompt_locks = {}
+_prompt_locks_guard = threading.Lock()
+
+
+def _prompt_lock(path):
+    """One lock per cache file, so threads asking the same prompt make one LLM call and one write."""
+    with _prompt_locks_guard:
+        return _prompt_locks.setdefault(str(path), threading.Lock())
+
+
 def complete(prompt, system="", use_cache=True):
     """Raw text reply. Identical prompts are served from the disk cache."""
     path = _cache_path(prompt, system)
     if use_cache and path.exists():
         return json.loads(path.read_text(encoding="utf-8"))["text"]
-    errors = []
-    for name, call in PROVIDERS:
-        try:
-            text = call(prompt, system)
-        except LLMError as exc:
-            errors.append(f"{name}: {exc}")
-            continue
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"provider": name, "text": text}), encoding="utf-8")
-        return text
-    raise LLMError("all providers failed: " + "; ".join(errors))
+    with _prompt_lock(path):
+        if use_cache and path.exists():  # another thread answered this prompt while we waited
+            return json.loads(path.read_text(encoding="utf-8"))["text"]
+        errors = []
+        for name, call in PROVIDERS:
+            try:
+                text = call(prompt, system)
+            except LLMError as exc:
+                errors.append(f"{name}: {exc}")
+                continue
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+            tmp.write_text(json.dumps({"provider": name, "text": text}), encoding="utf-8")
+            os.replace(tmp, path)  # never a half-written entry; the lock keeps two threads off one file
+            return text
+        raise LLMError("all providers failed: " + "; ".join(errors))
 
 
 def complete_json(prompt, system="", use_cache=True):

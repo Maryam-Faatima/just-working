@@ -1,4 +1,5 @@
 """Headless smoke test of the Streamlit dashboard."""
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -17,7 +18,8 @@ def test_dashboard_runs_normal_and_failure_modes(tmp_path, monkeypatch):
     at = AppTest.from_file(APP, default_timeout=60)
     at.run()
     assert not at.exception
-    at.text_area[0].set_value("Islamabad to Dubai on 2026-12-01 for 5 days, $1500, comfortable hotel, just me").run()
+    trip_date = (datetime.now(tz=UTC).date() + timedelta(days=45)).isoformat()  # a fixed date goes stale
+    at.text_area[0].set_value(f"Islamabad to Dubai on {trip_date} for 5 days, $1500, comfortable hotel, just me").run()
     next(b for b in at.button if b.label == "Run agent").click().run()
     assert not at.exception and at.session_state.record.status == "completed"
     at.toggle[0].set_value(True).run()

@@ -8,6 +8,7 @@ import copy
 import json
 import os
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from testing.checks import run_checks
@@ -81,36 +82,57 @@ def write_changes(folder, state, changes, done, total):
     os.replace(tmp, folder / "model_changes.json")
 
 
+def default_workers():
+    """Parallel LLM calls for the check stage: GREATTEST_LLM_WORKERS, default 4 (1 = one at a time)."""
+    try:
+        return max(1, int(os.environ.get("GREATTEST_LLM_WORKERS", "4")))
+    except ValueError:
+        return 4
+
+
 def run_campaign(store, rubric, specs, traces, use_llm=True, complete_json=None,
-                 changes=None, on_progress=None):
+                 changes=None, on_progress=None, workers=1):
     """Check and reconcile every spec that has traces. Returns (findings, skipped, discovered).
 
+    The checks of all traces run on `workers` threads (they only wait for the LLM). Reconciling
+    stays sequential and in spec order, so the result is the same for any worker count.
     A spec that cannot be reconciled (for example its target is not in the model) is listed
     in skipped and never stops the others."""
     groups = group_traces(traces)
     findings, skipped, discovered = [], [], []
-    for spec in specs:
-        spec_traces = groups.get(spec["test_id"])
-        if not spec_traces:
-            continue
-        runs = [
-            {"trace": t, "checks": scope_checks(
-                run_checks(t, rubric, complete_json=complete_json, use_llm=use_llm),
-                rubric, spec.get("target_id"))}
-            for t in spec_traces
-        ]
-        try:
-            result = reconcile(store, spec, runs)
-        except (ModelError, KeyError) as exc:
-            skipped.append({"test_id": spec["test_id"], "reason": str(exc)})
-            continue
-        findings.append(result["finding"])
-        discovered += result["discovered"]
-        if changes is not None:
-            changes.append(change_record(store, result["finding"]))
-            changes.extend(discovered_record(store, i, spec["test_id"]) for i in result["discovered"])
-        if on_progress:
-            on_progress()
+    pool = ThreadPoolExecutor(max_workers=workers) if workers > 1 else None
+    try:
+        def check(spec, trace):
+            return scope_checks(run_checks(trace, rubric, complete_json=complete_json, use_llm=use_llm),
+                                rubric, spec.get("target_id"))
+
+        pending = {}
+        if pool:
+            for spec in specs:
+                pending[spec["test_id"]] = [pool.submit(check, spec, t) for t in groups.get(spec["test_id"], [])]
+        for spec in specs:
+            spec_traces = groups.get(spec["test_id"])
+            if not spec_traces:
+                continue
+            if pool:
+                runs = [{"trace": t, "checks": f.result()} for t, f in zip(spec_traces, pending[spec["test_id"]])]
+            else:
+                runs = [{"trace": t, "checks": check(spec, t)} for t in spec_traces]
+            try:
+                result = reconcile(store, spec, runs)
+            except (ModelError, KeyError) as exc:
+                skipped.append({"test_id": spec["test_id"], "reason": str(exc)})
+                continue
+            findings.append(result["finding"])
+            discovered += result["discovered"]
+            if changes is not None:
+                changes.append(change_record(store, result["finding"]))
+                changes.extend(discovered_record(store, i, spec["test_id"]) for i in result["discovered"])
+            if on_progress:
+                on_progress()
+    finally:
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
     return findings, skipped, discovered
 
 
@@ -144,7 +166,7 @@ def run(ctx):
         write_changes(folder, "running", changes, 0, total)
     findings, skipped, discovered = run_campaign(
         store, rubric, ctx.get("test_specs") or [], traces, use_llm=ctx.get("use_llm", True),
-        changes=changes, on_progress=on_progress if folder else None,
+        changes=changes, on_progress=on_progress if folder else None, workers=default_workers(),
     )
     ctx["findings"] = findings
     if folder:

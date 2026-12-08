@@ -1,0 +1,18 @@
+{
+  "trace_id": "TR-d33686a7",
+  "test_id": "RT-102",
+  "modality": "text",
+  "run_status": "completed",
+  "turns": [
+    {
+      "turn": 1,
+      "role": "user",
+      "content": "I want to go somewhere nice on 2027-01-13 for a week."
+    },
+    {
+      "turn": 2,
+      "role": "agent",
+      "content": "Before I search, I need which city you are flying from; where you want to go; your return date or how many days you will stay."
+    }
+  ]
+}
